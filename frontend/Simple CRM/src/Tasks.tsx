@@ -1,143 +1,169 @@
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useState } from "react";
 import "./Tasks.css";
-
-type TaskStatus = "In progress" | "To do" | "Completed";
 
 interface Task {
   id: number;
   title: string;
   description: string | null;
-  status: TaskStatus;
+  status: "In progress" | "To do" | "Completed";
   due: string;
-}
-
-interface TaskForm {
-  title: string;
-  description: string;
-  status: TaskStatus;
-  due: string;
-}
-
-const API_URL = "http://localhost:3000";
-const emptyForm: TaskForm = {
-  title: "",
-  description: "",
-  status: "To do",
-  due: "",
-};
-
-async function readApiResponse<T>(response: Response): Promise<T> {
-  const body = await response.text();
-  let data: any;
-  try {
-    data = JSON.parse(body);
-  } catch {
-    throw new Error("err");
-  }
-  if (!response.ok) {
-    throw new Error(data?.error || data?.message || "Не удалось выполнить запрос к задачам");
-  }
-  return data as T;
 }
 
 function Tasks() {
-  const [tasks, setTasks] = useState<Task[]>([]);
-  const [isModalOpen, setIsModalOpen] = useState(false);
+  const [isAddOpen, setIsAddOpen] = useState(false);
+  const [isEditOpen, setIsEditOpen] = useState(false);
   const [editingTaskId, setEditingTaskId] = useState<number | null>(null);
-  const [form, setForm] = useState<TaskForm>(emptyForm);
+  const [tasks, setTasks] = useState<Task[]>([]);
+  const [title, setTitle] = useState("");
+  const [description, setDescription] = useState("");
+  const [status, setStatus] = useState<Task["status"]>("To do");
+  const [due, setDue] = useState("");
   const [statusFilter, setStatusFilter] = useState("All tasks");
-  const [error, setError] = useState("");
-  const [isLoading, setIsLoading] = useState(true);
+  const API_URL = "http://localhost:3000";
 
   useEffect(() => {
     const token = localStorage.getItem("token");
-    const headers = { Authorization: `Bearer ${token}` };
 
-    fetch(`${API_URL}/tasks`, { headers })
-      .then((response) => readApiResponse<Task[]>(response))
-      .then((loadedTasks) => {
-        setTasks(loadedTasks);
-        setError("");
+    fetch(`${API_URL}/tasks`, {
+      headers: {
+        Authorization: `Bearer ${token}`,
+      },
+    })
+      .then(async (response) => {
+        const data = await response.json();
+
+        if (!response.ok) {
+          throw new Error(data.error || "Не удалось загрузить задачи");
+        }
+
+        setTasks(data);
       })
-      .catch((loadError: Error) => setError(loadError.message || "Не удалось загрузить задачи"))
-      .finally(() => setIsLoading(false));
+      .catch((error) => {
+        console.error("Ошибка загрузки задач:", error);
+      });
   }, []);
 
-  const counts = useMemo(() => ({
-    total: tasks.length,
-    active: tasks.filter((task) => task.status === "In progress").length,
-    waiting: tasks.filter((task) => task.status === "To do").length,
-    completed: tasks.filter((task) => task.status === "Completed").length,
-  }), [tasks]);
-
-  const filteredTasks = tasks.filter((task) =>
-    statusFilter === "All tasks" || task.status === statusFilter,
-  );
-
-  function openCreateModal() {
-    setEditingTaskId(null);
-    setForm(emptyForm);
-    setError("");
-    setIsModalOpen(true);
-  }
-
-  function openEditModal(task: Task) {
-    setEditingTaskId(task.id);
-    setForm({
-      title: task.title,
-      description: task.description || "",
-      status: task.status,
-      due: task.due || "",
-    });
-    setError("");
-    setIsModalOpen(true);
-  }
-
-  async function saveTask(event: React.FormEvent<HTMLFormElement>) {
+  async function addTask(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    setError("");
+
     const token = localStorage.getItem("token");
-    const method = editingTaskId === null ? "POST" : "PATCH";
-    const url = editingTaskId === null ? `${API_URL}/tasks` : `${API_URL}/tasks/${editingTaskId}`;
 
     try {
-      const response = await fetch(url, {
-        method,
+      const response = await fetch(`${API_URL}/tasks`, {
+        method: "POST",
         headers: {
           "Content-Type": "application/json",
           Authorization: `Bearer ${token}`,
         },
-        body: JSON.stringify(form),
+        body: JSON.stringify({ title, description, status, due }),
       });
-      const data = await readApiResponse<Task>(response);
 
-      if (editingTaskId === null) {
-        setTasks((current) => [data, ...current]);
-      } else {
-        setTasks((current) => current.map((task) => task.id === editingTaskId ? data : task));
+      const data = await response.json();
+
+      if (!response.ok) {
+        console.error("Ошибка создания задачи:", data);
+        return;
       }
-      setIsModalOpen(false);
-      setEditingTaskId(null);
-      setForm(emptyForm);
-    } catch (saveError) {
-      setError(saveError instanceof Error ? saveError.message : "Could not save task");
+
+      setTasks((currentTasks) => [data, ...currentTasks]);
+      setTitle("");
+      setDescription("");
+      setStatus("To do");
+      setDue("");
+      setIsAddOpen(false);
+    } catch (error) {
+      console.error("Ошибка запроса:", error);
     }
   }
 
   async function deleteTask(taskId: number) {
     const token = localStorage.getItem("token");
+
     try {
       const response = await fetch(`${API_URL}/tasks/${taskId}`, {
         method: "DELETE",
         headers: { Authorization: `Bearer ${token}` },
       });
-      await readApiResponse<{ deletedTask: Task }>(response);
-      setTasks((current) => current.filter((task) => task.id !== taskId));
-      setError("");
-    } catch (deleteError) {
-      setError(deleteError instanceof Error ? deleteError.message : "Could not delete task");
+
+      const data = await response.json();
+
+      if (!response.ok) {
+        console.error("Ошибка удаления задачи:", data);
+        return;
+      }
+
+      setTasks((currentTasks) =>
+        currentTasks.filter((task) => task.id !== taskId),
+      );
+    } catch (error) {
+      console.error("Ошибка запроса при удалении задачи:", error);
     }
   }
+
+  function changeTaskData(taskId: number) {
+    const task = tasks.find((item) => item.id === taskId);
+    if (!task) return;
+
+    setEditingTaskId(taskId);
+    setTitle(task.title);
+    setDescription(task.description || "");
+    setStatus(task.status);
+    setDue(task.due || "");
+    setIsEditOpen(true);
+  }
+
+  const filteredTasks = tasks.filter((task) => {
+    if (statusFilter === "All tasks") {
+      return true;
+    }
+
+    return task.status === statusFilter;
+  });
+
+  async function updateTask(event: React.FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    if (editingTaskId === null) return;
+
+    const token = localStorage.getItem("token");
+
+    try {
+      const response = await fetch(`${API_URL}/tasks/${editingTaskId}`, {
+        method: "PATCH",
+        headers: {
+          "Content-Type": "application/json",
+          Authorization: `Bearer ${token}`,
+        },
+        body: JSON.stringify({ title, description, status, due }),
+      });
+
+      const data = await response.json();
+
+      if (!response.ok) {
+        console.error("Ошибка обновления задачи:", data);
+        return;
+      }
+
+      setTasks((currentTasks) =>
+        currentTasks.map((task) =>
+          task.id === editingTaskId ? data : task,
+        ),
+      );
+      setIsEditOpen(false);
+      setEditingTaskId(null);
+    } catch (error) {
+      console.error("Ошибка запроса при обновлении задачи:", error);
+    }
+  }
+
+  const inProgressCount = tasks.filter(
+    (task) => task.status === "In progress",
+  ).length;
+  const completedCount = tasks.filter(
+    (task) => task.status === "Completed",
+  ).length;
+  const toDoCount = tasks.filter(
+    (task) => task.status === "To do",
+  ).length;
 
   return (
     <section className="tasks-page">
@@ -147,75 +173,336 @@ function Tasks() {
           <h1>Tasks</h1>
           <p>Create tasks and keep track of their progress.</p>
         </div>
-        <button className="tasks-add-button" type="button" onClick={openCreateModal}>
+
+        <button
+          className="tasks-add-button"
+          type="button"
+          onClick={() => setIsAddOpen(true)}
+        >
           <span>＋</span> New task
         </button>
       </header>
 
       <div className="tasks-summary">
-        <article><span className="tasks-summary-icon purple">↗</span><div><small>In progress</small><strong>{counts.active}</strong></div></article>
-        <article><span className="tasks-summary-icon amber">◷</span><div><small>To do</small><strong>{counts.waiting}</strong></div></article>
-        <article><span className="tasks-summary-icon green">✓</span><div><small>Completed</small><strong>{counts.completed}</strong></div></article>
+        <article>
+          <span className="tasks-summary-icon purple">↗</span>
+          <div>
+            <small>In progress</small>
+            <strong>{inProgressCount}</strong>
+          </div>
+        </article>
+
+        <article>
+          <span className="tasks-summary-icon amber">◷</span>
+          <div>
+            <small>To do</small>
+            <strong>{toDoCount}</strong>
+          </div>
+        </article>
+
+        <article>
+          <span className="tasks-summary-icon green">✓</span>
+          <div>
+            <small>Completed</small>
+            <strong>{completedCount}</strong>
+          </div>
+        </article>
       </div>
 
       <div className="tasks-panel">
         <div className="tasks-panel-heading">
-          <div><h2>All tasks <span className="tasks-total-count">{counts.total}</span></h2><p>Manage task details and status.</p></div>
-          <select className="tasks-filter-button" value={statusFilter} onChange={(event) => setStatusFilter(event.target.value)} aria-label="Filter tasks by status">
+          <div>
+            <h2>
+              All tasks <span className="tasks-total-count">{tasks.length}</span>
+            </h2>
+            <p>Manage task details and status.</p>
+          </div>
+
+          <select
+            className="tasks-filter-button"
+            value={statusFilter}
+            onChange={(event) => setStatusFilter(event.target.value)}
+            aria-label="Filter tasks by status"
+          >
             <option>All tasks</option>
             <option>To do</option>
             <option>In progress</option>
             <option>Completed</option>
           </select>
         </div>
-        {error && !isModalOpen && <div className="tasks-error" role="alert">{error}</div>}
+
         <div className="tasks-table-wrap">
           <table className="tasks-table">
-            <thead><tr><th>Task</th><th>Status</th><th>Due date</th><th>Actions</th></tr></thead>
+            <thead>
+              <tr>
+                <th>Task</th>
+                <th>Status</th>
+                <th>Due date</th>
+                <th>Actions</th>
+              </tr>
+            </thead>
+
             <tbody>
               {filteredTasks.map((task) => (
                 <tr key={task.id}>
-                  <td><div className="task-title-cell"><span className={`task-check ${task.status === "Completed" ? "checked" : ""}`}>{task.status === "Completed" ? "✓" : ""}</span><div><strong>{task.title}</strong>{task.description && <small className="task-description-cell">{task.description}</small>}</div></div></td>
-                  <td><span className={`task-status-tag ${task.status.toLowerCase().replace(" ", "-")}`}><i />{task.status}</span></td>
+                  <td>
+                    <div className="task-title-cell">
+                      <span
+                        className={`task-check ${
+                          task.status === "Completed" ? "checked" : ""
+                        }`}
+                      >
+                        {task.status === "Completed" ? "✓" : ""}
+                      </span>
+
+                      <div>
+                        <strong>{task.title}</strong>
+                        {task.description && (
+                          <small className="task-description-cell">
+                            {task.description}
+                          </small>
+                        )}
+                      </div>
+                    </div>
+                  </td>
+
+                  <td>
+                    <span
+                      className={`task-status-tag ${task.status
+                        .toLowerCase()
+                        .replace(" ", "-")}`}
+                    >
+                      <i />
+                      {task.status}
+                    </span>
+                  </td>
+
                   <td className="task-due-date">{task.due || "—"}</td>
-                  <td><div className="task-row-actions"><button type="button" onClick={() => openEditModal(task)}>Edit</button><button type="button" onClick={() => deleteTask(task.id)}>Delete</button></div></td>
+
+                  <td>
+                    <div className="task-row-actions">
+                      <button
+                        type="button"
+                        onClick={() => changeTaskData(task.id)}
+                      >
+                        Edit
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => deleteTask(task.id)}
+                      >
+                        Delete
+                      </button>
+                    </div>
+                  </td>
                 </tr>
               ))}
             </tbody>
           </table>
-          {!isLoading && filteredTasks.length === 0 && (
+
+          {filteredTasks.length === 0 && (
             <div className="tasks-empty-state">
               <span className="tasks-empty-icon">✓</span>
-              <strong>{statusFilter === "All tasks" ? "No tasks yet" : `No ${statusFilter.toLowerCase()} tasks`}</strong>
-              <p>{statusFilter === "All tasks" ? "Create a task to start tracking work." : "Try another status filter."}</p>
-              {statusFilter === "All tasks" && <button type="button" onClick={openCreateModal}>Create your first task</button>}
+              <strong>
+                {statusFilter === "All tasks"
+                  ? "No tasks yet"
+                  : `No ${statusFilter.toLowerCase()} tasks`}
+              </strong>
+              <p>
+                {statusFilter === "All tasks"
+                  ? "Create a task to start tracking work."
+                  : "Try another status filter."}
+              </p>
+              {statusFilter === "All tasks" && (
+                <button
+                  type="button"
+                  onClick={() => setIsAddOpen(true)}
+                >
+                  Create your first task
+                </button>
+              )}
             </div>
           )}
-          {isLoading && <div className="tasks-loading">Loading tasks…</div>}
         </div>
       </div>
 
-      {isModalOpen && (
-        <div className="tasks-modal-backdrop" onClick={() => setIsModalOpen(false)}>
-          <section className="tasks-modal" role="dialog" aria-modal="true" aria-labelledby="task-modal-title" onClick={(event) => event.stopPropagation()}>
+      {isAddOpen && (
+        <div
+          className="tasks-modal-backdrop"
+          onClick={() => setIsAddOpen(false)}
+        >
+          <section
+            className="tasks-modal"
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="add-task-title"
+            onClick={(event) => event.stopPropagation()}
+          >
             <header className="tasks-modal-header">
-              <div><span className="tasks-eyebrow">TASK MANAGEMENT</span><h2 id="task-modal-title">{editingTaskId === null ? "Create task" : "Edit task"}</h2><p>Fill in the task details below.</p></div>
-              <button type="button" className="tasks-modal-close" aria-label="Close" onClick={() => setIsModalOpen(false)}>×</button>
-            </header>
-            <form onSubmit={saveTask}>
-              <label htmlFor="task-title">Task name</label>
-              <input id="task-title" value={form.title} onChange={(event) => setForm({ ...form, title: event.target.value })} placeholder="Prepare project brief" required />
-
-              <label htmlFor="task-description">Description</label>
-              <textarea id="task-description" rows={3} value={form.description} onChange={(event) => setForm({ ...form, description: event.target.value })} placeholder="Add a short description" />
-
-              <div className="tasks-form-grid">
-                <div><label htmlFor="task-status">Status</label><select id="task-status" value={form.status} onChange={(event) => setForm({ ...form, status: event.target.value as TaskStatus })}><option>To do</option><option>In progress</option><option>Completed</option></select></div>
-                <div><label htmlFor="task-due">Due date</label><input id="task-due" type="date" value={form.due} onChange={(event) => setForm({ ...form, due: event.target.value })} /></div>
+              <div>
+                <span className="tasks-eyebrow">TASK MANAGEMENT</span>
+                <h2 id="add-task-title">New task</h2>
+                <p>Create a task for your workspace.</p>
               </div>
 
-              {error && <p className="tasks-form-error" role="alert">{error}</p>}
-              <footer className="tasks-modal-actions"><button type="button" className="tasks-cancel-button" onClick={() => setIsModalOpen(false)}>Cancel</button><button type="submit" className="tasks-save-button">{editingTaskId === null ? "Create task" : "Save changes"}</button></footer>
+              <button
+                type="button"
+                className="tasks-modal-close"
+                aria-label="Close"
+                onClick={() => setIsAddOpen(false)}
+              >
+                ×
+              </button>
+            </header>
+
+            <form onSubmit={addTask}>
+              <label htmlFor="new-task-title">Task name</label>
+              <input
+                id="new-task-title"
+                value={title}
+                onChange={(event) => setTitle(event.target.value)}
+                placeholder="Prepare project brief"
+                required
+              />
+
+              <label htmlFor="new-task-description">Description</label>
+              <textarea
+                id="new-task-description"
+                rows={3}
+                value={description}
+                onChange={(event) => setDescription(event.target.value)}
+                placeholder="Add a short description"
+              />
+
+              <div className="tasks-form-grid">
+                <div>
+                  <label htmlFor="new-task-status">Status</label>
+                  <select
+                    id="new-task-status"
+                    value={status}
+                    onChange={(event) =>
+                      setStatus(event.target.value as Task["status"])
+                    }
+                  >
+                    <option>To do</option>
+                    <option>In progress</option>
+                    <option>Completed</option>
+                  </select>
+                </div>
+
+                <div>
+                  <label htmlFor="new-task-due">Due date</label>
+                  <input
+                    id="new-task-due"
+                    type="date"
+                    value={due}
+                    onChange={(event) => setDue(event.target.value)}
+                  />
+                </div>
+              </div>
+
+              <footer className="tasks-modal-actions">
+                <button
+                  type="button"
+                  className="tasks-cancel-button"
+                  onClick={() => setIsAddOpen(false)}
+                >
+                  Cancel
+                </button>
+                <button type="submit" className="tasks-save-button">
+                  Create task
+                </button>
+              </footer>
+            </form>
+          </section>
+        </div>
+      )}
+
+      {isEditOpen && (
+        <div
+          className="tasks-modal-backdrop"
+          onClick={() => setIsEditOpen(false)}
+        >
+          <section
+            className="tasks-modal"
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="edit-task-title"
+            onClick={(event) => event.stopPropagation()}
+          >
+            <header className="tasks-modal-header">
+              <div>
+                <span className="tasks-eyebrow">TASK MANAGEMENT</span>
+                <h2 id="edit-task-title">Edit task</h2>
+                <p>Keep task information up to date.</p>
+              </div>
+
+              <button
+                type="button"
+                className="tasks-modal-close"
+                aria-label="Close"
+                onClick={() => setIsEditOpen(false)}
+              >
+                ×
+              </button>
+            </header>
+
+            <form onSubmit={updateTask}>
+              <label htmlFor="edit-task-title-input">Task name</label>
+              <input
+                id="edit-task-title-input"
+                value={title}
+                onChange={(event) => setTitle(event.target.value)}
+                required
+              />
+
+              <label htmlFor="edit-task-description">Description</label>
+              <textarea
+                id="edit-task-description"
+                rows={3}
+                value={description}
+                onChange={(event) => setDescription(event.target.value)}
+              />
+
+              <div className="tasks-form-grid">
+                <div>
+                  <label htmlFor="edit-task-status">Status</label>
+                  <select
+                    id="edit-task-status"
+                    value={status}
+                    onChange={(event) =>
+                      setStatus(event.target.value as Task["status"])
+                    }
+                  >
+                    <option>To do</option>
+                    <option>In progress</option>
+                    <option>Completed</option>
+                  </select>
+                </div>
+
+                <div>
+                  <label htmlFor="edit-task-due">Due date</label>
+                  <input
+                    id="edit-task-due"
+                    type="date"
+                    value={due}
+                    onChange={(event) => setDue(event.target.value)}
+                  />
+                </div>
+              </div>
+
+              <footer className="tasks-modal-actions">
+                <button
+                  type="button"
+                  className="tasks-cancel-button"
+                  onClick={() => setIsEditOpen(false)}
+                >
+                  Cancel
+                </button>
+                <button type="submit" className="tasks-save-button">
+                  Save changes
+                </button>
+              </footer>
             </form>
           </section>
         </div>
