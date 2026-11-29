@@ -8,6 +8,7 @@ interface Project {
   status: "In progress" | "Planning" | "Review" | "Completed";
   due: string;
   progress: number;
+  client?: Client | null;
 }
 const statusClass: Record<Project["status"], string> = {
   "In progress": "in-progress",
@@ -15,7 +16,10 @@ const statusClass: Record<Project["status"], string> = {
   Review: "review",
   Completed: "completed",
 };
-
+interface Client {
+  id: string | number;
+  name: string;
+}
 function Projects() {
   const [isAddOpen, setIsAddOpen] = useState(false);
   const [isEditOpen, setIsEditOpen] = useState(false);
@@ -29,6 +33,8 @@ function Projects() {
   const [progress, setProgress] = useState(0);
   const [statusFilter, setStatusFilter] = useState("All statuses");
   const [client, setClient] = useState('')
+  const [clientsList, setClientsList] = useState<Client[]>([]);
+  const [selectedClientId, setSelectedClientId] = useState<string>('');
   const API_URL = "http://localhost:3000";
 
   useEffect(() => {
@@ -71,7 +77,7 @@ function Projects() {
           status,
           due,
           progress,
-          client
+          selectedClientId
         }),
       });
 
@@ -119,6 +125,34 @@ function Projects() {
     }
   }
 
+async function getClients() {
+  const token = localStorage.getItem("token");
+  try {
+    const response = await fetch(`${API_URL}/clients`, {
+      method: "GET",
+      headers: {
+        Authorization: `Bearer ${token}`,
+      },
+    });
+
+    const data = await response.json();
+
+    if (!response.ok) {
+      console.error("Ошибка загрузки клиентов:", data);
+      return;
+    }
+    setClientsList(data);
+  } catch (error) {
+    console.error("Ошибка запроса при загрузке клиентов:", error);
+  }
+}
+
+
+useEffect(() => {
+  getClients();
+}, []);
+
+
   function changeProjectData(projectId: number) {
     const project = projects.find((item) => item.id === projectId);
     if (!project) return;
@@ -151,7 +185,7 @@ function Projects() {
           "Content-Type": "application/json",
           Authorization: `Bearer ${token}`,
         },
-        body: JSON.stringify({ title, description, status, due, progress,client }),
+        body: JSON.stringify({ title, description, status, due, progress, client }),
       });
       const data = await response.json();
       if (!response.ok) {
@@ -263,6 +297,13 @@ function Projects() {
               <span className="project-due">{project.due || "No due date"}</span>
             </div>
 
+            {project.client?.name && (
+              <div className="project-client-chip" title={`Client: ${project.client.name}`}>
+                <span className="project-client-avatar" aria-hidden="true">{project.client.name.charAt(0).toUpperCase()}</span>
+                <span className="project-client-copy"><small>CLIENT</small><strong>{project.client.name}</strong></span>
+              </div>
+            )}
+
             <div className="project-progress">
               <div className="project-progress-label">
                 <span>Progress</span>
@@ -362,6 +403,36 @@ function Projects() {
                 </div>
               </div>
 
+              <div className="project-client-picker">
+                <label htmlFor="project-clients">Client</label>
+                <div className="project-client-select-wrap">
+                  <span className="project-client-select-icon" aria-hidden="true">♧</span>
+                  <select
+                    id="project-clients"
+                    value={selectedClientId}
+                    onChange={(event) => setSelectedClientId(event.target.value)}
+                  >
+                    <option value="">Choose a client</option>
+                    {clientsList.map((client) => (
+                      <option key={client.id} value={client.id}>
+                        {client.name}
+                      </option>
+                    ))}
+                  </select>
+                </div>
+                {selectedClientId && (
+                  <div className="project-client-selected">
+                    <span className="project-client-avatar" aria-hidden="true">
+                      {clientsList.find((item) => String(item.id) === selectedClientId)?.name.charAt(0).toUpperCase()}
+                    </span>
+                    <span><small>CLIENT ATTACHED</small><strong>{clientsList.find((item) => String(item.id) === selectedClientId)?.name}</strong></span>
+                    <span className="project-client-check" aria-hidden="true">✓</span>
+                  </div>
+                )}
+              </div>
+
+
+
               <div className="project-progress-input">
                 <div className="project-progress-input-heading">
                   <label htmlFor="project-progress">Project progress</label>
@@ -389,24 +460,20 @@ function Projects() {
             onClick={(event) => event.stopPropagation()}
           >
             <div className="details-topline">
-              <span className="details-eyebrow">PROJECT DETAILS</span>
+              <div>
+                <span className="details-eyebrow">PROJECT DETAILS</span>
+                <p className="details-project-id">#{selectedProject.id}</p>
+              </div>
               <button className="close-button" type="button" onClick={() => setSelectedProject(null)}>×</button>
             </div>
             <div className="details-title-row">
               <div>
                 <h2>{selectedProject.title}</h2>
-                <p>Project workspace · #{selectedProject.id}</p>
               </div>
               <span className={`project-tag ${statusClass[selectedProject.status]}`}>
                 <span className="project-tag-dot" />{selectedProject.status}
               </span>
             </div>
-            <nav className="details-tabs" aria-label="Project detail sections">
-              <button className="active" type="button">Overview</button>
-              <button type="button">Tasks</button>
-              <button type="button">Files</button>
-              <button type="button">Activity</button>
-            </nav>
             <div className="details-content">
               <section className="details-progress-card">
                 <div className="details-progress-heading">
@@ -415,24 +482,16 @@ function Projects() {
                 </div>
                 <div className="details-progress-track"><span style={{ width: `${selectedProject.progress ?? 0}%` }} /></div>
               </section>
-              <section className="details-section">
-                <h3>Project information</h3>
-                <p className="details-description">{selectedProject.description || "No project description yet."}</p>
-                <div className="details-info-grid">
-                  <div><span>Client</span><strong>—</strong></div>
-                  <div><span>Created</span><strong>—</strong></div>
-                  <div><span>Deadline</span><strong>{selectedProject.due || "Not set"}</strong></div>
-                  <div><span>Budget</span><strong>—</strong></div>
-                </div>
-              </section>
-              <section className="details-section">
-                <h3>Task statistics</h3>
-                <div className="details-task-stats">
-                  <div><span className="task-stat-dot done"/><span>Completed</span><strong>—</strong></div>
-                  <div><span className="task-stat-dot active"/><span>In progress</span><strong>—</strong></div>
-                  <div><span className="task-stat-dot waiting"/><span>To do</span><strong>—</strong></div>
-                </div>
-              </section>
+              {(selectedProject.description || selectedProject.client?.name || selectedProject.due) && (
+                <section className="details-section">
+                  <h3>Project information</h3>
+                  {selectedProject.description && <p className="details-description">{selectedProject.description}</p>}
+                  <div className="details-info-grid">
+                    {selectedProject.client?.name && <div><span>Client</span><strong>{selectedProject.client.name}</strong></div>}
+                    {selectedProject.due && <div><span>Deadline</span><strong>{selectedProject.due}</strong></div>}
+                  </div>
+                </section>
+              )}
             </div>
             <div className="details-actions">
               <button className="details-secondary-button" type="button" onClick={() => setSelectedProject(null)}>Close</button>
@@ -470,29 +529,29 @@ function Projects() {
                   <span className="edit-section-number">02</span>
                   <div><strong>Timeline and status</strong><small>Track the project lifecycle</small></div>
                 </div>
-              <div className="project-form-row">
-                <div>
-                  <label htmlFor="edit-project-status">Status</label>
-                  <select id="edit-project-status" value={status} onChange={(event) => setStatus(event.target.value as Project["status"])}>
-                    <option>Planning</option>
-                    <option>In progress</option>
-                    <option>Review</option>
-                    <option>Completed</option>
-                  </select>
+                <div className="project-form-row">
+                  <div>
+                    <label htmlFor="edit-project-status">Status</label>
+                    <select id="edit-project-status" value={status} onChange={(event) => setStatus(event.target.value as Project["status"])}>
+                      <option>Planning</option>
+                      <option>In progress</option>
+                      <option>Review</option>
+                      <option>Completed</option>
+                    </select>
+                  </div>
+                  <div>
+                    <label htmlFor="edit-project-due">Due date</label>
+                    <input id="edit-project-due" type="date" value={due} onChange={(event) => setDue(event.target.value)} />
+                  </div>
                 </div>
-                <div>
-                  <label htmlFor="edit-project-due">Due date</label>
-                  <input id="edit-project-due" type="date" value={due} onChange={(event) => setDue(event.target.value)} />
+                <div className="project-progress-input">
+                  <div className="project-progress-input-heading">
+                    <label htmlFor="edit-project-progress">Project progress</label>
+                    <strong>{progress}%</strong>
+                  </div>
+                  <input id="edit-project-progress" type="range" min="0" max="100" step="1" value={progress} style={{ background: `linear-gradient(to right, #7028F5 0%, #7028F5 ${progress}%, #e8e1f2 ${progress}%, #e8e1f2 100%)` }} onChange={(event) => setProgress(Number(event.target.value))} />
+                  <div className="progress-range-labels"><span>0%</span><span>100%</span></div>
                 </div>
-              </div>
-              <div className="project-progress-input">
-                <div className="project-progress-input-heading">
-                  <label htmlFor="edit-project-progress">Project progress</label>
-                  <strong>{progress}%</strong>
-                </div>
-                <input id="edit-project-progress" type="range" min="0" max="100" step="1" value={progress} style={{ background: `linear-gradient(to right, #7028F5 0%, #7028F5 ${progress}%, #e8e1f2 ${progress}%, #e8e1f2 100%)` }} onChange={(event) => setProgress(Number(event.target.value))} />
-                <div className="progress-range-labels"><span>0%</span><span>100%</span></div>
-              </div>
               </div>
               <div className="edit-modal-footer">
                 <span>Changes are saved to this project.</span>

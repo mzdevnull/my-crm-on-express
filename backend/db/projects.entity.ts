@@ -1,4 +1,4 @@
-import { Entity, Column, PrimaryGeneratedColumn,ManyToOne } from "typeorm";
+import { Entity, Column, PrimaryGeneratedColumn, ManyToOne } from "typeorm";
 import { Client } from './clients.entity';
 export type TaskStatus = "In progress" | "Planning" | "Review" | "Completed";
 
@@ -24,9 +24,10 @@ export class Projects {
 
   @Column({ type: "integer", default: 0 })
   progress!: number;
+  
+  @ManyToOne(() => Client, { onDelete: 'CASCADE', nullable: true })
+  client?: Client | null;
 
-  @ManyToOne(() => Client, { onDelete: 'CASCADE' })
-  client!: Client;
 
   @Column({ type: "integer", nullable: true, name: "ownerId" })
   userId!: number | null;

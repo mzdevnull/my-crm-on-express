@@ -6,6 +6,7 @@ const express = require("express");
 const { User } = require("./db/user.entity");
 const { Client } = require("./db/clients.entity");
 const { Projects } = require("./db/projects.entity");
+const { Tasks } = require("./db/tasks.entity");
 const { myDataSource } = require("./db/app-data-source");
 const bcrypt = require("bcrypt");
 const jwt = require("jsonwebtoken");
@@ -235,18 +236,29 @@ async function bootstrap() {
     app.post('/projects', authMiddleware, async (req, res) => {
         try {
             const projectRepository = myDataSource.getRepository(Projects);
-            const { title, description, status, due, progress,client } = req.body;
+            const { title, description, status, due, progress,selectedClientId } = req.body;
             const newProject = projectRepository.create({
                 title,
                 description,
                 status,
                 due,
                 progress,
-                client,
+                client:  selectedClientId ? { id: Number(selectedClientId) } : null,
                 userId: req.user.id
             });
             const savedProject = await projectRepository.save(newProject);
             res.status(201).json({ savedProject });
+        } catch (error) {
+            console.error(error);
+            res.status(500).json({ error: "Ошибка сервера" });
+        }
+    });
+    app.get('/clients', authMiddleware, async (req, res) => {
+        try {
+            const clients = await myDataSource.getRepository(Client).find({
+                where: { userId: req.user.id }
+            });
+            res.json(clients);
         } catch (error) {
             console.error(error);
             res.status(500).json({ error: "Ошибка сервера" });
@@ -283,6 +295,110 @@ async function bootstrap() {
             project.progress = progress;
             project.client = client
             res.json(await projectRepository.save(project));
+        } catch (error) {
+            console.error(error);
+            res.status(500).json({ error: "Ошибка сервера" });
+        }
+    });
+
+    app.get('/tasks', authMiddleware, async (req, res) => {
+        try {
+            const tasks = await myDataSource.getRepository(Tasks).find({
+                where: { userId: req.user.id },
+                relations: { project: true },
+                order: { id: 'DESC' }
+            });
+            res.json(tasks);
+        } catch (error) {
+            console.error(error);
+            res.status(500).json({ error: "Ошибка сервера" });
+        }
+    });
+
+    app.post('/tasks', authMiddleware, async (req, res) => {
+        try {
+            const { title, description, status, priority, due, assignee, projectId } = req.body;
+            if (!String(title || '').trim()) {
+                return res.status(400).json({ error: "Task title is required" });
+            }
+
+            let project = null;
+            if (projectId) {
+                project = await myDataSource.getRepository(Projects).findOne({
+                    where: { id: Number(projectId), userId: req.user.id }
+                });
+                if (!project) return res.status(400).json({ error: "Project not found" });
+            }
+
+            const taskRepository = myDataSource.getRepository(Tasks);
+            const task = taskRepository.create({
+                title: String(title).trim(), description: description || null,
+                status: status || "To do", priority: priority || "Medium",
+                due: due || "", assignee: assignee || "", project,
+                userId: req.user.id
+            });
+            const saved = await taskRepository.save(task);
+            const result = await taskRepository.findOne({
+                where: { id: saved.id, userId: req.user.id }, relations: { project: true }
+            });
+            res.status(201).json(result);
+        } catch (error) {
+            console.error(error);
+            res.status(500).json({ error: "Ошибка сервера" });
+        }
+    });
+
+    app.patch('/tasks/:id', authMiddleware, async (req, res) => {
+        try {
+            const taskRepository = myDataSource.getRepository(Tasks);
+            const task = await taskRepository.findOne({
+                where: { id: Number(req.params.id), userId: req.user.id },
+                relations: { project: true }
+            });
+            if (!task) return res.status(404).json({ error: "Task not found" });
+
+            const { title, description, status, priority, due, assignee, projectId } = req.body;
+            if (title !== undefined) {
+                if (!String(title).trim()) return res.status(400).json({ error: "Task title is required" });
+                task.title = String(title).trim();
+            }
+            if (description !== undefined) task.description = description || null;
+            if (status !== undefined) task.status = status;
+            if (priority !== undefined) task.priority = priority;
+            if (due !== undefined) task.due = due || "";
+            if (assignee !== undefined) task.assignee = assignee || "";
+            if (projectId !== undefined) {
+                if (!projectId) {
+                    task.project = null;
+                } else {
+                    const project = await myDataSource.getRepository(Projects).findOne({
+                        where: { id: Number(projectId), userId: req.user.id }
+                    });
+                    if (!project) return res.status(400).json({ error: "Project not found" });
+                    task.project = project;
+                }
+            }
+
+            await taskRepository.save(task);
+            const updated = await taskRepository.findOne({
+                where: { id: task.id, userId: req.user.id }, relations: { project: true }
+            });
+            res.json(updated);
+        } catch (error) {
+            console.error(error);
+            res.status(500).json({ error: "Ошибка сервера" });
+        }
+    });
+
+    app.delete('/tasks/:id', authMiddleware, async (req, res) => {
+        try {
+            const taskRepository = myDataSource.getRepository(Tasks);
+            const task = await taskRepository.findOne({
+                where: { id: Number(req.params.id), userId: req.user.id }
+            });
+            if (!task) return res.status(404).json({ error: "Task not found" });
+            await taskRepository.remove(task);
+            res.json({ deletedTask: task });
         } catch (error) {
             console.error(error);
             res.status(500).json({ error: "Ошибка сервера" });

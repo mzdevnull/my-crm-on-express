@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import "./App.css";
 import Login from "./login";
 import Register from "./register";
@@ -15,9 +15,21 @@ interface User {
   username: string;
   email?: string;
 }
+interface ProjectSummary {
+  id: number;
+  status: string;
+}
+interface TaskSummary {
+  total: number;
+  active: number;
+  waiting: number;
+  completed: number;
+}
 
 function App() {
   const [clients, setClients] = useState<Client[]>([]);
+  const [projects, setProjects] = useState<ProjectSummary[]>([]);
+  const [taskSummary, setTaskSummary] = useState<TaskSummary>({ total: 0, active: 0, waiting: 0, completed: 0 });
   const [isLoggedIn, setIsLoggedIn] = useState(false);
   const [showRegister, setShowRegister] = useState(false);
   const [user, setUser] = useState<User | null>(null);
@@ -28,6 +40,34 @@ function App() {
   const [email, setEmail] = useState("");
   const [editingClientId, setEditingClientId] = useState<number | null>(null);
   const [isEditOpen, setIsEditOpen] = useState(false);
+  const API_URL = 'http://localhost:3000';
+
+  useEffect(() => {
+    if (!isLoggedIn) return;
+    const token = localStorage.getItem("token");
+    const headers = { Authorization: `Bearer ${token}` };
+
+    fetch(`${API_URL}/clients`, { headers })
+      .then((response) => response.ok ? response.json() : [])
+      .then((data: Client[]) => setClients(data))
+      .catch((error) => console.error("Failed to load clients:", error));
+
+    fetch(`${API_URL}/projects`, { headers })
+      .then((response) => response.ok ? response.json() : [])
+      .then((data: ProjectSummary[]) => setProjects(data))
+      .catch((error) => console.error("Failed to load projects:", error));
+
+    fetch(`${API_URL}/tasks`, { headers })
+      .then((response) => response.ok ? response.json() : [])
+      .then((data: Array<{ status: string }>) => setTaskSummary({
+        total: data.length,
+        active: data.filter((task) => task.status === "In progress").length,
+        waiting: data.filter((task) => task.status === "To do").length,
+        completed: data.filter((task) => task.status === "Completed").length,
+      }))
+      .catch((error) => console.error("Failed to load task summary:", error));
+  }, [isLoggedIn, currentPage]);
+
   function loginUser(userData: User) {
     localStorage.setItem("username", userData.username);
     localStorage.setItem("email", userData.email ?? "");
@@ -58,8 +98,6 @@ function App() {
       />
     );
   }
-  const API_URL = 'http://localhost:3000'
-
   async function addClient(e: React.FormEvent) {
     e.preventDefault();
     const token = localStorage.getItem("token");
@@ -165,6 +203,13 @@ function App() {
     setCompany(client.company);
     setEmail(client.email);
     setIsEditOpen(true);
+  }
+
+  let workspacePrefs: { language: string; theme: string } = { language: "English", theme: "Dark" };
+  try {
+    workspacePrefs = { ...workspacePrefs, ...JSON.parse(localStorage.getItem("crm_settings") ?? "{}") };
+  } catch {
+    // Use the visible defaults when saved preferences cannot be read.
   }
 
   return (
@@ -282,6 +327,7 @@ function App() {
                 setIsLoggedIn(false);
                 setUser(null);
                 setClients([]);
+                setProjects([]);
                 localStorage.removeItem("token");
                 localStorage.removeItem("email");
                 localStorage.removeItem("username");
@@ -326,63 +372,55 @@ function App() {
 
 
             {/* STATISTICS */}
-            {currentPage === "dashboard" && <div className="dashboard-stats">
+            {currentPage === "dashboard" && (
+              <div className="dashboard-overview-cards">
+                <button className="dashboard-overview-card" type="button" onClick={() => setCurrentPage("clients")}>
+                  <span className="dashboard-overview-icon blue">♧</span>
+                  <span className="dashboard-overview-label">Clients</span>
+                  <strong>{clients.length}</strong>
+                  <small>{clients.length ? `${clients.length} client record${clients.length === 1 ? "" : "s"}` : "No clients yet"}</small>
+                  {clients.length > 0 && <span className="dashboard-overview-detail">Latest: {clients[clients.length - 1].name}</span>}
+                </button>
 
-              <div className="dashboard-stat-card">
+                <button className="dashboard-overview-card" type="button" onClick={() => setCurrentPage("projects")}>
+                  <span className="dashboard-overview-icon purple">▣</span>
+                  <span className="dashboard-overview-label">Projects</span>
+                  <strong>{projects.length}</strong>
+                  <small>{projects.filter((project) => project.status === "In progress").length} in progress</small>
+                  <span className="dashboard-overview-detail">Open project list →</span>
+                </button>
 
-                <div className="stat-top">
-                  <span>Total clients</span>
-                  <div className="stat-icon blue">♧</div>
+                <button className="dashboard-overview-card" type="button" onClick={() => setCurrentPage("tasks")}>
+                  <span className="dashboard-overview-icon green">✓</span>
+                  <span className="dashboard-overview-label">Tasks</span>
+                  <strong>{taskSummary.total}</strong>
+                  <small>{taskSummary.active} in progress · {taskSummary.waiting} to do</small>
+                  <span className="dashboard-overview-detail">{taskSummary.completed} completed</span>
+                </button>
+
+                <button className="dashboard-overview-card" type="button" onClick={() => setCurrentPage("settings")}>
+                  <span className="dashboard-overview-icon amber">⚙</span>
+                  <span className="dashboard-overview-label">Settings</span>
+                  <strong className="dashboard-overview-value">{workspacePrefs.language}</strong>
+                  <small>{workspacePrefs.theme} theme</small>
+                  <span className="dashboard-overview-detail">Workspace preferences →</span>
+                </button>
+
+                <div className="dashboard-overview-card dashboard-overview-static">
+                  <span className="dashboard-overview-icon slate">◷</span>
+                  <span className="dashboard-overview-label">Finance</span>
+                  <strong className="dashboard-overview-value">No records</strong>
+                  <small>Finance tracking is not set up</small>
+                  <span className="dashboard-overview-detail">No finance data available</span>
                 </div>
-
-                <h2>{clients.length}</h2>
-
-                <p className="stat-description">
-                  Clients in your workspace
-                </p>
-
               </div>
-
-
-              <div className="dashboard-stat-card">
-
-                <div className="stat-top">
-                  <span>Active clients</span>
-                  <div className="stat-icon green">✓</div>
-                </div>
-
-                <h2>{clients.length}</h2>
-
-                <p className="stat-description">
-                  Registered client records
-                </p>
-
-              </div>
-
-
-              <div className="dashboard-stat-card">
-
-                <div className="stat-top">
-                  <span>Workspace status</span>
-                  <div className="stat-icon purple">◈</div>
-                </div>
-
-                <h2 className="status-value">Active</h2>
-
-                <p className="stat-description">
-                  Your workspace is running
-                </p>
-
-              </div>
-
-            </div>}
+            )}
 
 
             {/* MAIN GRID */}
-            <div className={`dashboard-grid ${currentPage === "clients" ? "clients-only-grid" : ""}`}>
+            {currentPage === "clients" && <div className="dashboard-grid clients-only-grid">
 
               {/* CLIENTS */}
-              {currentPage === "clients" && (
               <div className="dashboard-panel clients-panel">
 
                 <div className="panel-header">
@@ -544,56 +582,9 @@ function App() {
                 )}
 
               </div>
-              )}
 
 
-              {/* RIGHT PANEL */}
-              {currentPage === "dashboard" && (
-              <div className="dashboard-panel overview-panel">
-
-                <div className="panel-header">
-                  <div>
-                    <h2>Workspace overview</h2>
-                    <p>Your workspace at a glance.</p>
-                  </div>
-                </div>
-
-                <div className="overview-item">
-                  <div className="overview-item-icon blue">♧</div>
-
-                  <div>
-                    <strong>Client management</strong>
-                    <p>Keep your contacts organized.</p>
-                  </div>
-                </div>
-
-                <div className="overview-item">
-                  <div className="overview-item-icon green">✓</div>
-
-                  <div>
-                    <strong>Workspace ready</strong>
-                    <p>Your CRM is ready to use.</p>
-                  </div>
-                </div>
-
-                <div className="overview-divider"></div>
-
-                <div className="overview-summary">
-                  <span>Total client records</span>
-                  <strong>{clients.length}</strong>
-                </div>
-
-                <button
-                  className="overview-add-button"
-                  onClick={() => setCurrentPage("clients")}
-                >
-                  Open clients →
-                </button>
-
-              </div>
-              )}
-
-            </div>
+            </div>}
 
           </section>
         ) : null}
