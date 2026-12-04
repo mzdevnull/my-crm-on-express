@@ -28,7 +28,7 @@
 .tasks-table tbody tr:last-child td { border-bottom: 0; }
 .task-title-cell { display: flex; align-items: center; gap: 10px; }
 .task-title-cell strong { color: #302a39; font-size: 11px; font-weight: 600; }
-.task-check { display: grid; width: 16px; height: 16px; flex: 0 0 16px; place-items: center; border: 1px solid #d9d5df; border-radius: 5px; }
+.task-check { display: grid; width: 16px; height: 16px; flex: 0 0 16px; padding: 0; place-items: center; color: inherit; background: #fff; border: 1px solid #d9d5df; border-radius: 5px; cursor: pointer; }
 .task-check.checked { color: #fff; background: #7028f5; border-color: #7028f5; font-size: 10px; }
 .task-due-date { color: #858090 !important; }
 .task-status-tag { display: inline-flex; align-items: center; gap: 6px; padding: 5px 8px; border-radius: 6px; font-size: 10px; font-weight: 600; }
@@ -72,4 +72,15 @@
 .tasks-cancel-button { color: #6e6878; background: #fff; border: 1px solid #e8e5ec; }
 .tasks-save-button { color: #fff; background: #7028f5; border: 1px solid #7028f5; }
 .tasks-save-button:hover { background: #5f1fe0; }
+.tasks-client-picker { margin: 0 0 15px; }
+.tasks-client-picker > label { display: block; margin: 0 0 7px; color: #514b5c; font-size: 11px; font-weight: 600; }
+.tasks-client-select-wrap { position: relative; }
+.tasks-client-select-wrap > span { position: absolute; z-index: 1; top: 10px; left: 12px; color: #7028f5; }
+.tasks-client-select-wrap select { padding-left: 34px; }
+.tasks-client-selected { display: flex; align-items: center; gap: 10px; margin-top: -5px; padding: 9px 11px; color: #514b5c; background: #faf7ff; border: 1px solid #eee6fb; border-radius: 9px; }
+.tasks-client-avatar { display: grid; width: 30px; height: 30px; flex: 0 0 30px; place-items: center; color: #7028f5; background: #efe7ff; border-radius: 9px; font-size: 12px; font-weight: 700; }
+.tasks-client-selected > span:nth-child(2) { display: grid; gap: 3px; }
+.tasks-client-selected small { color: #9691a0; font-size: 8px; letter-spacing: .8px; }
+.tasks-client-selected strong { font-size: 11px; }
+.tasks-client-check { margin-left: auto; color: #7028f5; font-weight: 700; }
 @media(max-width:760px) { .tasks-page { padding: 28px 20px; } .tasks-summary { grid-template-columns: 1fr; gap: 10px; } .tasks-heading { align-items: flex-start; gap: 16px; flex-direction: column; } .tasks-panel-heading { align-items: flex-start; gap: 12px; flex-direction: column; } .tasks-form-grid { grid-template-columns: 1fr; } .tasks-modal-header,.tasks-modal form { padding-left: 18px; padding-right: 18px; } }

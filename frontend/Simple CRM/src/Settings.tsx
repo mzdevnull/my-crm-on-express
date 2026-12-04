@@ -65,8 +65,16 @@ function Settings() {
 return (
     <section className="settings-page">
       <header className="settings-heading">
-        <h1>Settings for, {username}, {email}</h1>
-        <p>Manage your workspace preferences and configurations.</p>
+        <div>
+          <span className="settings-eyebrow">WORKSPACE PREFERENCES</span>
+          <h1>Settings</h1>
+          <p>Manage your account, workspace, and connections.</p>
+        </div>
+        <div className="settings-account-chip">
+          <span className="settings-account-avatar">{username.charAt(0).toUpperCase() || "?"}</span>
+          <span><strong>{username || "Your account"}</strong><small>{email || "Workspace member"}</small></span>
+          <span className="settings-online-dot" />
+        </div>
       </header>
 
       <form className="settings-form" onSubmit={save}>

@@ -5,6 +5,7 @@ import Register from "./register";
 import Projects from "./Projects";
 import Tasks from "./Tasks";
 import Settings from "./Settings";
+import Finance from "./Finance";
 interface Client {
   id: number;
   name: string;
@@ -17,6 +18,7 @@ interface User {
 }
 interface ProjectSummary {
   id: number;
+  title: string;
   status: string;
 }
 interface TaskSummary {
@@ -33,7 +35,7 @@ function App() {
   const [isLoggedIn, setIsLoggedIn] = useState(false);
   const [showRegister, setShowRegister] = useState(false);
   const [user, setUser] = useState<User | null>(null);
-  const [currentPage, setCurrentPage] = useState<"dashboard" | "clients" | "projects" | "tasks" | "settings">("dashboard");
+  const [currentPage, setCurrentPage] = useState<"dashboard" | "clients" | "projects" | "tasks" | "finance" | "settings">("dashboard");
   const [isOpen, setIsOpen] = useState(false);
   const [name, setName] = useState("");
   const [company, setCompany] = useState("");
@@ -268,7 +270,10 @@ function App() {
               Tasks
             </div>
 
-            <div className="sidebar-link">
+            <div
+              className={`sidebar-link ${currentPage === "finance" ? "active" : ""}`}
+              onClick={() => setCurrentPage("finance")}
+            >
               <span>◷</span>
               Finance
             </div>
@@ -310,7 +315,7 @@ function App() {
         <header className="dashboard-header">
 
           <div className="breadcrumb">
-            Workspace <span>/</span> {currentPage === "projects" ? "Projects" : currentPage === "clients" ? "Clients" : currentPage === "tasks" ? "Tasks" : "Dashboard"}
+          Workspace <span>/</span> {currentPage === "projects" ? "Projects" : currentPage === "clients" ? "Clients" : currentPage === "tasks" ? "Tasks" : currentPage === "finance" ? "Finance" : currentPage === "settings" ? "Settings" : "Dashboard"}
           </div>
 
           <div className="header-actions">
@@ -346,6 +351,8 @@ function App() {
           <Projects />
         ) : currentPage === "tasks" ? (
           <Tasks />
+        ) : currentPage === "finance" ? (
+          <Finance />
         ) : currentPage === "settings" ? (
           <Settings />
         ) : currentPage === "clients" || currentPage === "dashboard" ? (

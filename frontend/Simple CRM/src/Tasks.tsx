@@ -7,6 +7,12 @@ interface Task {
   description: string | null;
   status: "In progress" | "To do" | "Completed";
   due: string;
+  client?: Client | null;
+}
+
+interface Client {
+  id: number;
+  name: string;
 }
 
 function Tasks() {
@@ -14,6 +20,8 @@ function Tasks() {
   const [isEditOpen, setIsEditOpen] = useState(false);
   const [editingTaskId, setEditingTaskId] = useState<number | null>(null);
   const [tasks, setTasks] = useState<Task[]>([]);
+  const [clientsList, setClientsList] = useState<Client[]>([]);
+  const [selectedClientId, setSelectedClientId] = useState("");
   const [title, setTitle] = useState("");
   const [description, setDescription] = useState("");
   const [status, setStatus] = useState<Task["status"]>("To do");
@@ -23,6 +31,11 @@ function Tasks() {
 
   useEffect(() => {
     const token = localStorage.getItem("token");
+
+    fetch(`${API_URL}/clients`, { headers: { Authorization: `Bearer ${token}` } })
+      .then((response) => response.json())
+      .then((data) => setClientsList(data))
+      .catch((error) => console.error("Ошибка загрузки клиентов:", error));
 
     fetch(`${API_URL}/tasks`, {
       headers: {
@@ -55,7 +68,7 @@ function Tasks() {
           "Content-Type": "application/json",
           Authorization: `Bearer ${token}`,
         },
-        body: JSON.stringify({ title, description, status, due }),
+        body: JSON.stringify({ title, description, status, due, clientId: selectedClientId || null }),
       });
 
       const data = await response.json();
@@ -70,6 +83,7 @@ function Tasks() {
       setDescription("");
       setStatus("To do");
       setDue("");
+      setSelectedClientId("");
       setIsAddOpen(false);
     } catch (error) {
       console.error("Ошибка запроса:", error);
@@ -97,6 +111,32 @@ function Tasks() {
       );
     } catch (error) {
       console.error("Ошибка запроса при удалении задачи:", error);
+    }
+  }
+
+  async function toggleTaskCompletion(task: Task) {
+    const status: Task["status"] = task.status === "Completed" ? "To do" : "Completed";
+    const token = localStorage.getItem("token");
+
+    try {
+      const response = await fetch(`${API_URL}/tasks/${task.id}`, {
+        method: "PATCH",
+        headers: {
+          "Content-Type": "application/json",
+          Authorization: `Bearer ${token}`,
+        },
+        body: JSON.stringify({ status }),
+      });
+      const data = await response.json();
+
+      if (!response.ok) {
+        console.error("Ошибка обновления задачи:", data);
+        return;
+      }
+
+      setTasks((currentTasks) => currentTasks.map((item) => item.id === task.id ? data : item));
+    } catch (error) {
+      console.error("Ошибка запроса при обновлении задачи:", error);
     }
   }
 
@@ -247,13 +287,17 @@ function Tasks() {
                 <tr key={task.id}>
                   <td>
                     <div className="task-title-cell">
-                      <span
+                      <button
+                        type="button"
                         className={`task-check ${
                           task.status === "Completed" ? "checked" : ""
                         }`}
+                        onClick={() => toggleTaskCompletion(task)}
+                        aria-label={task.status === "Completed" ? "Mark task as not completed" : "Mark task as completed"}
+                        aria-pressed={task.status === "Completed"}
                       >
                         {task.status === "Completed" ? "✓" : ""}
-                      </span>
+                      </button>
 
                       <div>
                         <strong>{task.title}</strong>
@@ -373,6 +417,32 @@ function Tasks() {
                 onChange={(event) => setDescription(event.target.value)}
                 placeholder="Add a short description"
               />
+
+              <div className="tasks-client-picker">
+                <label htmlFor="task-clients">Client</label>
+                <div className="tasks-client-select-wrap">
+                  <span aria-hidden="true">♧</span>
+                  <select
+                    id="task-clients"
+                    value={selectedClientId}
+                    onChange={(event) => setSelectedClientId(event.target.value)}
+                  >
+                    <option value="">Choose a client</option>
+                    {clientsList.map((client) => (
+                      <option key={client.id} value={client.id}>{client.name}</option>
+                    ))}
+                  </select>
+                </div>
+                {selectedClientId && (
+                  <div className="tasks-client-selected">
+                    <span className="tasks-client-avatar" aria-hidden="true">
+                      {clientsList.find((item) => String(item.id) === selectedClientId)?.name.charAt(0).toUpperCase()}
+                    </span>
+                    <span><small>CLIENT ATTACHED</small><strong>{clientsList.find((item) => String(item.id) === selectedClientId)?.name}</strong></span>
+                    <span className="tasks-client-check" aria-hidden="true">✓</span>
+                  </div>
+                )}
+              </div>
 
               <div className="tasks-form-grid">
                 <div>

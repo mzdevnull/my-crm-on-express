@@ -1,5 +1,6 @@
 import { Entity, Column, PrimaryGeneratedColumn, ManyToOne } from "typeorm";
 import { Projects } from "./projects.entity";
+import { Client } from "./clients.entity";
 
 export type TaskStatus = "In progress" | "To do" | "Completed";
 export type TaskPriority = "High" | "Medium" | "Low";
@@ -29,6 +30,9 @@ export class Tasks {
 
   @ManyToOne(() => Projects, { onDelete: "SET NULL", nullable: true })
   project?: Projects | null;
+
+  @ManyToOne(() => Client, { onDelete: "SET NULL", nullable: true })
+  client?: Client | null;
 
   @Column({ type: "integer", nullable: true, name: "ownerId" })
   userId!: number | null;
