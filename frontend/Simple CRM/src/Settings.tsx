@@ -1,5 +1,11 @@
 import { useEffect, useState } from "react";
 import "./Settings.css";
+import type { Theme } from "./ThemeToggle";
+
+interface SettingsProps {
+  theme: Theme;
+  onThemeChange: (theme: Theme) => void;
+}
 
 interface SettingsValues {
   workspaceName: string;
@@ -19,7 +25,7 @@ const defaults: SettingsValues = {
   workspaceName: "Northstar CRM",
   workspaceDescription: "",
   createdDate: "",
-  theme: "Dark",
+  theme: "Light",
   language: "English",
   emailAddress: "",
   provider: "Gmail",
@@ -29,7 +35,7 @@ const defaults: SettingsValues = {
   imapPort: "993",
 };
 
-function Settings() {
+function Settings({ theme, onThemeChange }: SettingsProps) {
   const [username, setUsername] = useState("");
   const [email, setEmail] = useState("");
   const [values, setValues] = useState<SettingsValues>(() => {
@@ -42,6 +48,10 @@ function Settings() {
   const [saved, setSaved] = useState(false);
   const [mailMessage, setMailMessage] = useState("");
   const [passwordMessage, setPasswordMessage] = useState("");
+
+  useEffect(() => {
+    setValues((current) => ({ ...current, theme: theme === "dark" ? "Dark" : "Light" }));
+  }, [theme]);
 
   useEffect(() => {
     setUsername(localStorage.getItem("username") ?? "");
@@ -145,7 +155,11 @@ return (
           <div className="settings-fields settings-fields-inline">
             <label className="settings-field">
               <span>Theme</span>
-              <select value={values.theme} onChange={(event) => update("theme", event.target.value as SettingsValues["theme"])}>
+              <select value={theme === "dark" ? "Dark" : "Light"} onChange={(event) => {
+                const nextTheme = event.target.value as SettingsValues["theme"];
+                update("theme", nextTheme);
+                onThemeChange(nextTheme.toLowerCase() as Theme);
+              }}>
                 <option>Light</option>
                 <option>Dark</option>
               </select>

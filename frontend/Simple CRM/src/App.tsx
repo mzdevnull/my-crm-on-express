@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useLayoutEffect, useState } from "react";
 import "./App.css";
 import Login from "./login";
 import Register from "./register";
@@ -6,6 +6,9 @@ import Projects from "./Projects";
 import Tasks from "./Tasks";
 import Settings from "./Settings";
 import Finance from "./Finance";
+import StoragePage from "./Storage";
+import ThemeToggle, { type Theme } from "./ThemeToggle";
+import "./theme.css";
 interface Client {
   id: number;
   name: string;
@@ -29,13 +32,24 @@ interface TaskSummary {
 }
 
 function App() {
+  const [theme, setTheme] = useState<Theme>(() => {
+    const savedTheme = localStorage.getItem("northstar-theme");
+    if (savedTheme === "light" || savedTheme === "dark") return savedTheme;
+
+    try {
+      const settings = JSON.parse(localStorage.getItem("crm_settings") ?? "{}");
+      return String(settings.theme).toLowerCase() === "dark" ? "dark" : "light";
+    } catch {
+      return "light";
+    }
+  });
   const [clients, setClients] = useState<Client[]>([]);
   const [projects, setProjects] = useState<ProjectSummary[]>([]);
   const [taskSummary, setTaskSummary] = useState<TaskSummary>({ total: 0, active: 0, waiting: 0, completed: 0 });
   const [isLoggedIn, setIsLoggedIn] = useState(false);
   const [showRegister, setShowRegister] = useState(false);
   const [user, setUser] = useState<User | null>(null);
-  const [currentPage, setCurrentPage] = useState<"dashboard" | "clients" | "projects" | "tasks" | "finance" | "settings">("dashboard");
+  const [currentPage, setCurrentPage] = useState<"dashboard" | "clients" | "projects" | "tasks" | "finance" | "storage" | "settings">("dashboard");
   const [isOpen, setIsOpen] = useState(false);
   const [name, setName] = useState("");
   const [company, setCompany] = useState("");
@@ -43,6 +57,21 @@ function App() {
   const [editingClientId, setEditingClientId] = useState<number | null>(null);
   const [isEditOpen, setIsEditOpen] = useState(false);
   const API_URL = 'http://localhost:3000';
+
+  useLayoutEffect(() => {
+    document.documentElement.dataset.theme = theme;
+    localStorage.setItem("northstar-theme", theme);
+    try {
+      const settings = JSON.parse(localStorage.getItem("crm_settings") ?? "{}");
+      localStorage.setItem("crm_settings", JSON.stringify({ ...settings, theme: theme === "dark" ? "Dark" : "Light" }));
+    } catch {
+      localStorage.setItem("crm_settings", JSON.stringify({ theme: theme === "dark" ? "Dark" : "Light" }));
+    }
+  }, [theme]);
+
+  function toggleTheme() {
+    setTheme((current) => current === "dark" ? "light" : "dark");
+  }
 
   useEffect(() => {
     if (!isLoggedIn) return;
@@ -81,6 +110,8 @@ function App() {
     if (showRegister) {
       return (
         <Register
+          theme={theme}
+          onToggleTheme={toggleTheme}
           onSwitchToLogin={() => setShowRegister(false)}
           onResult={() => undefined}
           onLogin={(userData) => {
@@ -93,6 +124,8 @@ function App() {
 
     return (
       <Login
+        theme={theme}
+        onToggleTheme={toggleTheme}
         onLogin={(userData) => {
           loginUser(userData);
         }}
@@ -207,9 +240,9 @@ function App() {
     setIsEditOpen(true);
   }
 
-  let workspacePrefs: { language: string; theme: string } = { language: "English", theme: "Dark" };
+  let workspacePrefs: { language: string; theme: string } = { language: "English", theme: theme === "dark" ? "Dark" : "Light" };
   try {
-    workspacePrefs = { ...workspacePrefs, ...JSON.parse(localStorage.getItem("crm_settings") ?? "{}") };
+    workspacePrefs = { ...workspacePrefs, ...JSON.parse(localStorage.getItem("crm_settings") ?? "{}"), theme: theme === "dark" ? "Dark" : "Light" };
   } catch {
     // Use the visible defaults when saved preferences cannot be read.
   }
@@ -277,6 +310,14 @@ function App() {
               <span>◷</span>
               Finance
             </div>
+
+            <div
+              className={`sidebar-link storage-link ${currentPage === "storage" ? "active" : ""}`}
+              onClick={() => setCurrentPage("storage")}
+            >
+              <span>◫</span>
+              Storage
+            </div>
           </nav>
         </div>
 
@@ -315,10 +356,11 @@ function App() {
         <header className="dashboard-header">
 
           <div className="breadcrumb">
-          Workspace <span>/</span> {currentPage === "projects" ? "Projects" : currentPage === "clients" ? "Clients" : currentPage === "tasks" ? "Tasks" : currentPage === "finance" ? "Finance" : currentPage === "settings" ? "Settings" : "Dashboard"}
+          Workspace <span>/</span> {currentPage === "projects" ? "Projects" : currentPage === "clients" ? "Clients" : currentPage === "tasks" ? "Tasks" : currentPage === "finance" ? "Finance" : currentPage === "storage" ? "Storage" : currentPage === "settings" ? "Settings" : "Dashboard"}
           </div>
 
           <div className="header-actions">
+            <ThemeToggle theme={theme} onToggle={toggleTheme} />
             <button className="notification-button">♧</button>
 
             <div className="header-user">
@@ -353,8 +395,10 @@ function App() {
           <Tasks />
         ) : currentPage === "finance" ? (
           <Finance />
+        ) : currentPage === "storage" ? (
+          <StoragePage />
         ) : currentPage === "settings" ? (
-          <Settings />
+          <Settings theme={theme} onThemeChange={setTheme} />
         ) : currentPage === "clients" || currentPage === "dashboard" ? (
           <section className="dashboard-content">
 

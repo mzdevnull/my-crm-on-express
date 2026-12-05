@@ -1,7 +1,11 @@
 import { useState } from 'react';
 import './register.css';
+import NorthstarScene from './NorthstarScene';
+import ThemeToggle, { type Theme } from './ThemeToggle';
 
 interface RegisterProps {
+  theme: Theme;
+  onToggleTheme: () => void;
   onSwitchToLogin: () => void;
   onLogin: (user: User) => void;
   onResult: (value: string) => void;
@@ -11,7 +15,7 @@ interface User {
   email?: string;
 }
 
-function Register({ onSwitchToLogin, onLogin, onResult }: RegisterProps) {
+function Register({ theme, onToggleTheme, onSwitchToLogin, onLogin, onResult }: RegisterProps) {
   const [username, setUsername] = useState('');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
@@ -67,6 +71,7 @@ function Register({ onSwitchToLogin, onLogin, onResult }: RegisterProps) {
   return (
     <>
       <div className="register-page">
+      <div className="auth-theme-toggle"><ThemeToggle theme={theme} onToggle={onToggleTheme} /></div>
       <section className="register-brand">
         <div className="brand-logo">N</div>
 
@@ -91,6 +96,7 @@ function Register({ onSwitchToLogin, onLogin, onResult }: RegisterProps) {
       </section>
 
       <main className="register-content">
+        <div className="auth-layout">
         <div className="register-card">
           <div className="register-heading">
             <span className="register-label">GET STARTED</span>
@@ -154,6 +160,8 @@ function Register({ onSwitchToLogin, onLogin, onResult }: RegisterProps) {
               Log in
             </button>
           </div>
+        </div>
+        <NorthstarScene />
         </div>
 
         <div className="register-bottom">

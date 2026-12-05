@@ -1,0 +1,281 @@
+:root {
+  color-scheme: light;
+  --theme-bg: #f5f7fb;
+  --theme-surface: #ffffff;
+  --theme-surface-raised: #fbfcfe;
+  --theme-text: #172033;
+  --theme-text-secondary: #667085;
+  --theme-text-muted: #929bad;
+  --theme-border: #e5e9f1;
+  --theme-input: #ffffff;
+}
+
+html[data-theme='dark'] {
+  color-scheme: dark;
+  --theme-bg: #181e29;
+  --theme-surface: #222b39;
+  --theme-surface-raised: #293444;
+  --theme-text: #f0f3f9;
+  --theme-text-secondary: #c1cad8;
+  --theme-text-muted: #a2adbe;
+  --theme-border: #3a4659;
+  --theme-input: #1d2634;
+}
+
+html[data-theme='dark'] body,
+html[data-theme='dark'] .dashboard,
+html[data-theme='dark'] .login-page,
+html[data-theme='dark'] .register-page,
+html[data-theme='dark'] .projects-page,
+html[data-theme='dark'] .tasks-page,
+html[data-theme='dark'] .finance-page,
+html[data-theme='dark'] .settings-page,
+html[data-theme='dark'] .storage-page {
+  color: var(--theme-text);
+  background: var(--theme-bg);
+}
+
+html[data-theme='dark'] .dashboard-sidebar,
+html[data-theme='dark'] .dashboard-header,
+html[data-theme='dark'] .workspace-selector,
+html[data-theme='dark'] .dashboard-panel,
+html[data-theme='dark'] .dashboard-overview-card,
+html[data-theme='dark'] .dashboard-stat-card,
+html[data-theme='dark'] .client-modal,
+html[data-theme='dark'] .login-brand,
+html[data-theme='dark'] .login-card,
+html[data-theme='dark'] .register-brand,
+html[data-theme='dark'] .register-card,
+html[data-theme='dark'] .project-stat-card,
+html[data-theme='dark'] .project-card,
+html[data-theme='dark'] .project-modal,
+html[data-theme='dark'] .project-details-modal,
+html[data-theme='dark'] .project-edit-modal,
+html[data-theme='dark'] .details-section,
+html[data-theme='dark'] .details-progress-card,
+html[data-theme='dark'] .edit-form-section,
+html[data-theme='dark'] .project-client-selected,
+html[data-theme='dark'] .tasks-client-selected,
+html[data-theme='dark'] .project-progress-input,
+html[data-theme='dark'] .project-view-details,
+html[data-theme='dark'] .tasks-summary article,
+html[data-theme='dark'] .tasks-panel,
+html[data-theme='dark'] .tasks-modal,
+html[data-theme='dark'] .finance-metric,
+html[data-theme='dark'] .finance-card,
+html[data-theme='dark'] .finance-nav,
+html[data-theme='dark'] .settings-section,
+html[data-theme='dark'] .settings-account-chip,
+html[data-theme='dark'] .storage-empty-card,
+html[data-theme='dark'] .storage-status {
+  color: var(--theme-text);
+  background: var(--theme-surface);
+  border-color: var(--theme-border);
+}
+
+html[data-theme='dark'] .dashboard-main,
+html[data-theme='dark'] .dashboard-content,
+html[data-theme='dark'] .page-transition {
+  color: var(--theme-text);
+  background: transparent;
+}
+
+html[data-theme='dark'] .login-brand,
+html[data-theme='dark'] .register-brand {
+  background: radial-gradient(ellipse at 70% 48%, #34425e 0, #273244 55%, #222b39 100%);
+}
+
+html[data-theme='dark'] .brand-preview,
+html[data-theme='dark'] .storage-empty-icon,
+html[data-theme='dark'] .project-modal .project-client-select-wrap select,
+html[data-theme='dark'] .workspace-icon,
+html[data-theme='dark'] .overview-panel,
+html[data-theme='dark'] .finance-inline-form,
+html[data-theme='dark'] .tasks-modal-header,
+html[data-theme='dark'] .edit-modal-heading {
+  color: var(--theme-text-secondary);
+  background: var(--theme-surface-raised);
+  border-color: var(--theme-border);
+}
+
+html[data-theme='dark'] :is(.dashboard, .login-page, .register-page, .projects-page, .tasks-page, .finance-page, .settings-page, .storage-page) :is(h1, h2, h3, .dashboard-logo, .breadcrumb, .header-user, .client-name strong, .project-card-header h3, .project-stat-card strong, .project-detail-row strong, .details-title-row h2, .details-section h3, .tasks-heading h1, .tasks-summary strong, .tasks-panel-heading h2, .task-title-cell strong, .finance-client, .money-cell, .settings-heading h1, .settings-section-heading h2, .settings-account-chip strong, .storage-empty-card h2) {
+  color: var(--theme-text);
+}
+
+html[data-theme='dark'] :is(.dashboard, .login-page, .register-page, .projects-page, .tasks-page, .finance-page, .settings-page, .storage-page) :is(p, small, label, th, td, .brand-description, .preview-header, .preview-stats span, .login-help, .register-switch, .project-description, .project-due, .project-meta, .project-detail-row, .details-description, .details-progress-caption, .tasks-heading p, .tasks-panel-heading p, .task-description-cell, .finance-heading p, .finance-card-header p, .chart-legend, .chart-month small, .settings-heading p, .settings-section-heading p, .settings-field, .settings-account-chip small, .storage-heading p, .storage-status, .storage-note) {
+  color: var(--theme-text-secondary);
+}
+
+html[data-theme='dark'] input:not([type='checkbox']):not([type='range']),
+html[data-theme='dark'] select,
+html[data-theme='dark'] textarea,
+html[data-theme='dark'] .projects-filter,
+html[data-theme='dark'] .tasks-filter-button,
+html[data-theme='dark'] .task-row-actions button,
+html[data-theme='dark'] .details-secondary-button,
+html[data-theme='dark'] .tasks-cancel-button,
+html[data-theme='dark'] .finance-period,
+html[data-theme='dark'] .finance-delete-button,
+html[data-theme='dark'] .settings-secondary-button {
+  color: var(--theme-text-secondary);
+  background-color: var(--theme-input);
+  border-color: var(--theme-border);
+}
+
+html[data-theme='dark'] :is(.dashboard, .login-page, .register-page, .projects-page, .tasks-page, .finance-page, .settings-page, .storage-page) :is(input:not([type='checkbox']):not([type='range']), select, textarea) {
+  color: var(--theme-text);
+  background: var(--theme-input);
+  border-color: var(--theme-border);
+}
+
+html[data-theme='dark'] input::placeholder,
+html[data-theme='dark'] textarea::placeholder {
+  color: #78859b;
+}
+
+html[data-theme='dark'] .clients-table th,
+html[data-theme='dark'] .tasks-table th,
+html[data-theme='dark'] .finance-table th {
+  color: var(--theme-text-muted);
+  background: #182131;
+  border-color: var(--theme-border);
+}
+
+html[data-theme='dark'] .clients-table td,
+html[data-theme='dark'] .tasks-table td,
+html[data-theme='dark'] .finance-table td,
+html[data-theme='dark'] .sidebar-link {
+  color: var(--theme-text-secondary);
+  border-color: var(--theme-border);
+}
+
+html[data-theme='dark'] .sidebar-link:hover,
+html[data-theme='dark'] .finance-nav a:hover {
+  color: #aab6ff;
+  background: #202b40;
+}
+
+html[data-theme='dark'] .notification-button,
+html[data-theme='dark'] .logout-button,
+html[data-theme='dark'] .view-all-button,
+html[data-theme='dark'] .modal-header,
+html[data-theme='dark'] .tasks-modal-close {
+  color: var(--theme-text-secondary);
+  background: var(--theme-surface-raised);
+  border-color: var(--theme-border);
+}
+
+html[data-theme='dark'] .sidebar-link.active,
+html[data-theme='dark'] .finance-nav a.active {
+  color: #b8c2ff;
+  background: #252f4b;
+}
+
+.sidebar-link.storage-link.active {
+  color: #46505c;
+  background: #e7eaee;
+}
+
+html[data-theme='dark'] .dashboard-sidebar .sidebar-link.storage-link.active {
+  color: #e2e5e9;
+  background: #3b424c;
+}
+
+html[data-theme='dark'] .brand-logo {
+  box-shadow: 0 8px 26px rgba(83, 103, 232, .3);
+}
+
+html[data-theme='dark'] .project-member {
+  border-color: var(--theme-surface);
+}
+
+html[data-theme='dark'] .chart-guides i,
+html[data-theme='dark'] .overview-divider,
+html[data-theme='dark'] .login-divider {
+  border-color: var(--theme-border);
+  background-color: var(--theme-border);
+}
+
+html[data-theme='dark'] .northstar-scene {
+  filter: saturate(1.12);
+}
+
+.theme-toggle {
+  display: inline-flex;
+  min-height: 36px;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 0 12px;
+  color: #52617a;
+  background: rgba(255, 255, 255, .86);
+  border: 1px solid #e3e8f1;
+  border-radius: 9px;
+  box-shadow: 0 4px 14px rgba(22, 34, 57, .07);
+  font: inherit;
+  font-size: 11px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: color .18s ease, background .18s ease, border-color .18s ease, transform .18s ease;
+}
+
+.theme-toggle:hover {
+  color: #5367e8;
+  border-color: #cbd3ff;
+  transform: translateY(-1px);
+}
+
+.theme-toggle-icon {
+  color: #5367e8;
+  font-size: 15px;
+  line-height: 1;
+}
+
+.auth-theme-toggle {
+  position: fixed;
+  z-index: 20;
+  top: 20px;
+  right: 24px;
+}
+
+html[data-theme='dark'] .theme-toggle {
+  color: #edf1fa;
+  background: #293444;
+  border-color: #46546a;
+  box-shadow: 0 5px 18px rgba(0, 0, 0, .24);
+}
+
+@media (max-width: 600px) {
+  .auth-theme-toggle {
+    top: 12px;
+    right: 12px;
+  }
+
+  .auth-theme-toggle .theme-toggle {
+    width: 38px;
+    padding: 0;
+  }
+
+  .auth-theme-toggle .theme-toggle > span:last-child {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+    white-space: nowrap;
+  }
+
+  .dashboard-header .theme-toggle {
+    width: 36px;
+    padding: 0;
+  }
+
+  .dashboard-header .theme-toggle > span:last-child {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+    white-space: nowrap;
+  }
+}

@@ -1,15 +1,19 @@
 import { useState } from 'react';
 import './login.css';
+import NorthstarScene from './NorthstarScene';
+import ThemeToggle, { type Theme } from './ThemeToggle';
 interface User {
   username: string;
   email: string
 }
 
 interface LoginProps {
+  theme: Theme;
+  onToggleTheme: () => void;
   onLogin: (user: User) => void;
   onSwitchToRegister: () => void;
 }
-function Login({ onLogin, onSwitchToRegister }: LoginProps) {
+function Login({ theme, onToggleTheme, onLogin, onSwitchToRegister }: LoginProps) {
   const [username, setUsername] = useState('');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
@@ -52,6 +56,7 @@ function Login({ onLogin, onSwitchToRegister }: LoginProps) {
   return (
     <>
      <div className="login-page">
+      <div className="auth-theme-toggle"><ThemeToggle theme={theme} onToggle={onToggleTheme} /></div>
 
       {/* Левая брендовая панель */}
       <aside className="login-brand">
@@ -89,6 +94,7 @@ function Login({ onLogin, onSwitchToRegister }: LoginProps) {
 
       {/* Правая часть */}
       <main className="login-content">
+        <div className="auth-layout">
         <div className="login-card">
 
           <div className="login-heading">
@@ -173,6 +179,8 @@ function Login({ onLogin, onSwitchToRegister }: LoginProps) {
             </button>
           </div>
 
+        </div>
+        <NorthstarScene />
         </div>
       </main>
 
