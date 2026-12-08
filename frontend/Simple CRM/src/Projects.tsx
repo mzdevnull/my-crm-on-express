@@ -1,4 +1,5 @@
-import { useEffect, useState } from "react";
+import { API_URL } from './api';
+import { useEffect, useRef, useState } from "react";
 import "./Projects.css";
 
 interface Project {
@@ -32,13 +33,18 @@ function Projects() {
   const [due, setDue] = useState("");
   const [progress, setProgress] = useState(0);
   const [statusFilter, setStatusFilter] = useState("All statuses");
-  const [client, setClient] = useState('')
   const [clientsList, setClientsList] = useState<Client[]>([]);
   const [selectedClientId, setSelectedClientId] = useState<string>('');
-  const API_URL = "http://localhost:3000";
+  const socketRef = useRef<WebSocket | null>(null);
 
   useEffect(() => {
-    const token = localStorage.getItem("token");
+    const token = localStorage.getItem('token');
+    if (!token) return;
+
+    const url = new URL(API_URL + '/', window.location.origin);
+    url.protocol = url.protocol === 'https:' ? 'wss:' : 'ws:';
+    const socket = new WebSocket(url);
+    socketRef.current = socket;
 
     fetch(`${API_URL}/projects`, {
       headers: {
@@ -57,6 +63,9 @@ function Projects() {
       .catch((error) => {
         console.error("Ошибка загрузки проектов:", error);
       });
+    return () => {
+      socket.close();
+    };
   }, []);
 
   async function addProject(event: React.FormEvent<HTMLFormElement>) {
@@ -82,12 +91,14 @@ function Projects() {
       });
 
       const data = await response.json();
-
       if (!response.ok) {
         console.error("Ошибка создания проекта:", data);
         return;
       }
 
+      if (socketRef.current?.readyState === WebSocket.OPEN) {
+        socketRef.current.send(JSON.stringify({ type: 'notification' }));
+      }
       setProjects((currentProjects) => [
         ...currentProjects,
         { ...data.savedProject, progress: data.savedProject.progress ?? progress },
@@ -125,32 +136,32 @@ function Projects() {
     }
   }
 
-async function getClients() {
-  const token = localStorage.getItem("token");
-  try {
-    const response = await fetch(`${API_URL}/clients`, {
-      method: "GET",
-      headers: {
-        Authorization: `Bearer ${token}`,
-      },
-    });
+  async function getClients() {
+    const token = localStorage.getItem("token");
+    try {
+      const response = await fetch(`${API_URL}/clients`, {
+        method: "GET",
+        headers: {
+          Authorization: `Bearer ${token}`,
+        },
+      });
 
-    const data = await response.json();
+      const data = await response.json();
 
-    if (!response.ok) {
-      console.error("Ошибка загрузки клиентов:", data);
-      return;
+      if (!response.ok) {
+        console.error("Ошибка загрузки клиентов:", data);
+        return;
+      }
+      setClientsList(data);
+    } catch (error) {
+      console.error("Ошибка запроса при загрузке клиентов:", error);
     }
-    setClientsList(data);
-  } catch (error) {
-    console.error("Ошибка запроса при загрузке клиентов:", error);
   }
-}
 
 
-useEffect(() => {
-  getClients();
-}, []);
+  useEffect(() => {
+    getClients();
+  }, []);
 
 
   function changeProjectData(projectId: number) {
@@ -185,7 +196,7 @@ useEffect(() => {
           "Content-Type": "application/json",
           Authorization: `Bearer ${token}`,
         },
-        body: JSON.stringify({ title, description, status, due, progress, client }),
+        body: JSON.stringify({ title, description, status, due, progress }),
       });
       const data = await response.json();
       if (!response.ok) {

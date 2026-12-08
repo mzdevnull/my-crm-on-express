@@ -1,4 +1,5 @@
 require("reflect-metadata");
+const { WebSocketServer } = require('ws');
 const cors = require('cors');
 const express = require('express');
 const { myDataSource } = require('./db/app-data-source');
@@ -35,8 +36,22 @@ async function bootstrap() {
     app.use(tasksRoutes);
     app.use(financeRoutes);
 
-    app.listen(3000, function () {
+    const server = app.listen(3000, function () {
         console.log("Server started on http://localhost:3000");
+    });
+    const wss = new WebSocketServer({ server });
+    wss.on('connection', (ws) => {
+        ws.on('message', (data) => {
+            let message;
+            try {
+                message = JSON.parse(data.toString());
+            } catch {
+                return;
+            }
+            if (message?.type === 'notification') {
+                ws.send(JSON.stringify({ type: 'notification', content: 'Project created!' }));
+            }
+        });
     });
 }
 

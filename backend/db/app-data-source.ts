@@ -7,7 +7,7 @@ import { Invoices } from "./invoices.entity";
 import { Expenses } from "./expenses.entity";
 export const myDataSource = new DataSource({
   type: "better-sqlite3",
-  database: "database.sqlite",
+  database: process.env.SQLITE_PATH || "database.sqlite",
   entities: [User, Client, Projects, Tasks, Invoices, Expenses],
   logging: true,
   synchronize: true,

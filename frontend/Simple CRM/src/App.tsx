@@ -1,3 +1,4 @@
+import { API_URL } from './api';
 import { useEffect, useLayoutEffect, useState } from "react";
 import "./App.css";
 import Login from "./login";
@@ -56,7 +57,6 @@ function App() {
   const [email, setEmail] = useState("");
   const [editingClientId, setEditingClientId] = useState<number | null>(null);
   const [isEditOpen, setIsEditOpen] = useState(false);
-  const API_URL = 'http://localhost:3000';
 
   useLayoutEffect(() => {
     document.documentElement.dataset.theme = theme;

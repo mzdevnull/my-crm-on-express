@@ -1,3 +1,4 @@
+import { API_URL } from './api';
 import { useEffect, useState } from "react";
 import "./Tasks.css";
 
@@ -27,7 +28,6 @@ function Tasks() {
   const [status, setStatus] = useState<Task["status"]>("To do");
   const [due, setDue] = useState("");
   const [statusFilter, setStatusFilter] = useState("All tasks");
-  const API_URL = "http://localhost:3000";
 
   useEffect(() => {
     const token = localStorage.getItem("token");

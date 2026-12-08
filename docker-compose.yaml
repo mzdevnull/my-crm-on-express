@@ -1,0 +1,22 @@
+services:
+  backend:
+    build: ./backend
+    restart: unless-stopped
+    environment:
+      SQLITE_PATH: /data/database.sqlite
+      JWT_SECRET: ${JWT_SECRET:-}
+    volumes:
+      - crm_data:/data
+    ports:
+      - "8082:3000"
+
+  frontend:
+    build: "./frontend/Simple CRM"
+    restart: unless-stopped
+    ports:
+      - "8083:80"
+    depends_on:
+      - backend
+
+volumes:
+  crm_data:

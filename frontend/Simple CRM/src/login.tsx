@@ -1,3 +1,4 @@
+import { API_URL } from './api';
 import { useState } from 'react';
 import './login.css';
 import NorthstarScene from './NorthstarScene';
@@ -18,7 +19,6 @@ function Login({ theme, onToggleTheme, onLogin, onSwitchToRegister }: LoginProps
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [result, setResult] = useState('');
-  const API_URL = 'http://localhost:3000'
   
 
   const handleLogin = async (user: string, emailAddress: string, pass: string) => {

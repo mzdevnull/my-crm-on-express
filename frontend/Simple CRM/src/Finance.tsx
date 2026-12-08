@@ -1,3 +1,4 @@
+import { API_URL } from './api';
 import { useEffect, useState } from "react";
 import "./Finance.css";
 
@@ -22,7 +23,6 @@ interface Expense {
   status: string;
 }
 
-const API_URL = "http://localhost:3000";
 const money = (amount: number) => new Intl.NumberFormat("en-US", { style: "currency", currency: "USD", maximumFractionDigits: 0 }).format(amount);
 
 const months = [
