@@ -1,3 +1,31 @@
+.project-toast {
+  position: fixed;
+  right: 16px;
+  bottom: 20px;
+  z-index: 1100;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  max-width: calc(100vw - 32px);
+  box-sizing: border-box;
+  padding: 14px 20px 14px 14px;
+  border: 1px solid #337958;
+  border-radius: 12px;
+  background: #193e30;
+  color: #fff;
+  box-shadow: 0 6px 24px #17203330;
+}
+
+.project-toast span {
+  display: grid;
+  place-items: center;
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  background: #a7e8c3;
+  color: #194733;
+}
+
 .projects-page {
   min-height: calc(100vh - 75px);
   padding: 38px 40px;

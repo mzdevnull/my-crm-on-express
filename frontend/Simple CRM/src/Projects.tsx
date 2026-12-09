@@ -1,5 +1,5 @@
 import { API_URL } from './api';
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useState } from "react";
 import "./Projects.css";
 
 interface Project {
@@ -35,16 +35,34 @@ function Projects() {
   const [statusFilter, setStatusFilter] = useState("All statuses");
   const [clientsList, setClientsList] = useState<Client[]>([]);
   const [selectedClientId, setSelectedClientId] = useState<string>('');
-  const socketRef = useRef<WebSocket | null>(null);
+  const [notice, setNotice] = useState<{ content: string } | null>(null);
+
+  function notifyProjectCreated() {
+    const token = localStorage.getItem('token')
+    if (!token) return;
+    const socket = new WebSocket('ws://localhost:3000?token=' + encodeURIComponent(token))
+
+    socket.onopen = () => {
+      socket.send(JSON.stringify({ type: 'notification' }));
+    };
+
+    socket.onmessage = (event) => {
+      const message = JSON.parse(event.data);
+      console.log('work message', message);
+      setNotice(message);
+      socket.close();
+    };
+  }
+
+  useEffect(() => {
+    if (!notice) return;
+    const timer = window.setTimeout(() => setNotice(null), 5000);
+    return () => window.clearTimeout(timer);
+  }, [notice]);
 
   useEffect(() => {
     const token = localStorage.getItem('token');
     if (!token) return;
-
-    const url = new URL(API_URL + '/', window.location.origin);
-    url.protocol = url.protocol === 'https:' ? 'wss:' : 'ws:';
-    const socket = new WebSocket(url);
-    socketRef.current = socket;
 
     fetch(`${API_URL}/projects`, {
       headers: {
@@ -63,9 +81,6 @@ function Projects() {
       .catch((error) => {
         console.error("Ошибка загрузки проектов:", error);
       });
-    return () => {
-      socket.close();
-    };
   }, []);
 
   async function addProject(event: React.FormEvent<HTMLFormElement>) {
@@ -96,9 +111,6 @@ function Projects() {
         return;
       }
 
-      if (socketRef.current?.readyState === WebSocket.OPEN) {
-        socketRef.current.send(JSON.stringify({ type: 'notification' }));
-      }
       setProjects((currentProjects) => [
         ...currentProjects,
         { ...data.savedProject, progress: data.savedProject.progress ?? progress },
@@ -110,6 +122,7 @@ function Projects() {
       setDue("");
       setProgress(0);
       setIsAddOpen(false);
+      notifyProjectCreated();
     } catch (error) {
       console.error("Ошибка запроса:", error);
     }
@@ -225,6 +238,9 @@ function Projects() {
 
   return (
     <section className="projects-page">
+      <div role="status">
+        {notice && <div className="project-toast"><span aria-hidden="true">✓</span>{notice.content}</div>}
+      </div>
       <div className="projects-welcome">
         <div>
           <span className="welcome-label">WORKSPACE</span>

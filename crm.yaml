@@ -1,19 +1,26 @@
-apiVersion: v1
-kind: Pod
+apiVersion: apps/v1
+kind: Deployment
 metadata:
-  name: backend
-  labels:
-    app: crm-backend
+  name: deploy
 spec:
-  containers:
-    - name: backend
-      image: crm-backend:dev
-      imagePullPolicy: Never
-      env:
-        - name: SQLITE_PATH
-          value: /tmp/crm.sqlite
-        - name: JWT_SECRET
-          value: crm-local-dev-key
+  replicas: 1
+  selector:
+    matchLabels:
+      app: crm-backend
+  template:
+    metadata:
+      labels:
+        app: crm-backend
+    spec:
+      containers:
+        - name: backend
+          image: crm-backend:dev
+          imagePullPolicy: Never
+          env:
+            - name: SQLITE_PATH
+              value: /tmp/crm.sqlite
+            - name: JWT_SECRET
+              value: crm-local-dev-key
 ---
 apiVersion: v1
 kind: Service
@@ -26,12 +33,21 @@ spec:
     - port: 3000
       targetPort: 3000
 ---
-apiVersion: v1
-kind: Pod
+apiVersion: apps/v1
+kind: Deployment
 metadata:
   name: frontend
 spec:
-  containers:
-    - name: frontend
-      image: crm-frontend:dev
-      imagePullPolicy: Never
+  replicas: 1
+  selector:
+    matchLabels:
+      app: crm-frontend
+  template:
+    metadata:
+      labels:
+        app: crm-frontend
+    spec:
+      containers:
+        - name: frontend
+          image: crm-frontend:dev
+          imagePullPolicy: Never
