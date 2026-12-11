@@ -1,8 +1,10 @@
+import { useUserList } from "./useUserList";
 import { API_URL } from './api';
-import { useEffect, useLayoutEffect, useState } from "react";
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import "./App.css";
 import Login from "./login";
 import Register from "./register";
+import TeamMembers from "./TeamMembers";
 import Projects from "./Projects";
 import Tasks from "./Tasks";
 import Settings from "./Settings";
@@ -32,6 +34,31 @@ interface TaskSummary {
   completed: number;
 }
 
+function CreateTeamDialog({ onClose }: { onClose: () => void }) {
+  const dialog = useRef<HTMLDialogElement>(null);
+  const { users, failed } = useUserList("/users");
+
+  useEffect(() => {
+    const element = dialog.current!;
+    element.showModal();
+    return () => element.close();
+  }, []);
+
+  return (
+    <dialog ref={dialog} className="client-modal team-dialog" aria-labelledby="team-title"
+      onCancel={onClose}>
+      <div className="modal-header">
+        <div><h2 id="team-title">Create Team</h2><p>Workspace users</p></div>
+        <button type="button" className="close-button" aria-label="Close" onClick={onClose}>×</button>
+      </div>
+      {failed ? <p role="alert">Couldn’t load users.</p>
+        : users === null ? <p role="status">Loading users…</p>
+        : users.length === 0 ? <p>No users found.</p>
+        : <ul className="team-users">{users.map(user => <li key={user.id}>{user.username}</li>)}</ul>}
+    </dialog>
+  );
+}
+
 function App() {
   const [theme, setTheme] = useState<Theme>(() => {
     const savedTheme = localStorage.getItem("northstar-theme");
@@ -50,7 +77,8 @@ function App() {
   const [isLoggedIn, setIsLoggedIn] = useState(false);
   const [showRegister, setShowRegister] = useState(false);
   const [user, setUser] = useState<User | null>(null);
-  const [currentPage, setCurrentPage] = useState<"dashboard" | "clients" | "projects" | "tasks" | "finance" | "storage" | "settings">("dashboard");
+  const [currentPage, setCurrentPage] = useState<"team" | "dashboard" | "clients" | "projects" | "tasks" | "finance" | "storage" | "settings">("dashboard");
+  const [isTeamOpen, setIsTeamOpen] = useState(false);
   const [isOpen, setIsOpen] = useState(false);
   const [name, setName] = useState("");
   const [company, setCompany] = useState("");
@@ -106,7 +134,7 @@ function App() {
     setIsLoggedIn(true);
   }
 
-  if (!isLoggedIn) {
+  if (!isLoggedIn || !user) {
     if (showRegister) {
       return (
         <Register
@@ -279,6 +307,11 @@ function App() {
               Dashboard
             </div>
 
+            <button type="button" className={`sidebar-link team-nav ${currentPage === "team" ? "active" : ""}`}
+              aria-current={currentPage === "team" ? "page" : undefined} onClick={() => setCurrentPage("team")}>
+              <span aria-hidden="true">♧</span> Team Members
+            </button>
+
             <div
               className={`sidebar-link ${currentPage === "clients" ? "active" : ""}`}
               onClick={() => setCurrentPage("clients")}
@@ -356,7 +389,7 @@ function App() {
         <header className="dashboard-header">
 
           <div className="breadcrumb">
-          Workspace <span>/</span> {currentPage === "projects" ? "Projects" : currentPage === "clients" ? "Clients" : currentPage === "tasks" ? "Tasks" : currentPage === "finance" ? "Finance" : currentPage === "storage" ? "Storage" : currentPage === "settings" ? "Settings" : "Dashboard"}
+          {currentPage === "team" ? <button className="team-workspace-link" onClick={() => setCurrentPage("dashboard")}>Workspace</button> : "Workspace"} <span>/</span> {currentPage === "team" ? "Team Members" : currentPage === "projects" ? "Projects" : currentPage === "clients" ? "Clients" : currentPage === "tasks" ? "Tasks" : currentPage === "finance" ? "Finance" : currentPage === "storage" ? "Storage" : currentPage === "settings" ? "Settings" : "Dashboard"}
           </div>
 
           <div className="header-actions">
@@ -389,7 +422,9 @@ function App() {
 
         {/* CONTENT */}
         <div key={currentPage} className="page-transition">
-        {currentPage === "projects" ? (
+        {currentPage === "team" ? (
+          <TeamMembers />
+        ) : currentPage === "projects" ? (
           <Projects />
         ) : currentPage === "tasks" ? (
           <Tasks />
@@ -411,13 +446,24 @@ function App() {
                 <p>{currentPage === "dashboard" ? "Here's what's happening with your workspace today." : "Manage your client relationships."}</p>
               </div>
 
-              <button
-                className="add-client-button"
-                onClick={() => setIsOpen(true)}
-              >
-                <span>+</span>
-                Add client
-              </button>
+              <div className="dashboard-actions">
+                {currentPage === "dashboard" && (
+                  <button type="button" className="team-mobile-link" onClick={() => setCurrentPage("team")}>Team Members</button>
+                )}
+                {currentPage === "dashboard" && (
+                  <button type="button" className="add-client-button" onClick={() => setIsTeamOpen(true)}>
+                    Create Team
+                  </button>
+                )}
+                <button
+                  className="add-client-button"
+                  onClick={() => setIsOpen(true)}
+                >
+                  <span>+</span>
+                  Add client
+                </button>
+              </div>
+              {isTeamOpen && currentPage === "dashboard" && <CreateTeamDialog onClose={() => setIsTeamOpen(false)} />}
 
             </div>
 

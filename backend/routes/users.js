@@ -5,17 +5,21 @@ const bcrypt = require('bcrypt');
 const jwt = require('jsonwebtoken');
 const { secretKey } = require('../config.js');
 
+const { authMiddleware } = require('../authMiddleware.js');
+
 const router = express.Router();
 
-router.get("/users", async function (req, res) {
-        try {
-            const users = await myDataSource.getRepository(User).find();
-
-            res.json(users);
-        } catch (error) {
-            res.status(500).json({ error: "Ошибка сервера" });
-        }
-    });
+router.get("/users", authMiddleware, async function (req, res) {
+    try {
+        const users = await myDataSource.getRepository(User).find({
+            select: { id: true, username: true },
+            order: { username: "ASC" },
+        });
+        res.json(users);
+    } catch (error) {
+        res.status(500).json({ error: "Ошибка сервера" });
+    }
+});
 
 router.get("/users/:id", async function (req, res) {
         try {

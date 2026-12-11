@@ -4,6 +4,7 @@ const cors = require('cors');
 const express = require('express');
 const { myDataSource } = require('./db/app-data-source');
 
+const teamMembersRoutes = require('./routes/team-members.js');
 const usersRoutes = require('./routes/users.js');
 const clientsRoutes = require('./routes/clients.js');
 const projectsRoutes = require('./routes/projects.js');
@@ -31,6 +32,7 @@ async function bootstrap() {
     }));
 
     app.use(usersRoutes);
+    app.use(teamMembersRoutes);
     app.use(clientsRoutes);
     app.use(projectsRoutes);
     app.use(tasksRoutes);
@@ -50,6 +52,12 @@ async function bootstrap() {
             }
             if (message?.type === 'notification') {
                 ws.send(JSON.stringify({ type: 'notification', content: 'Project created!' }));
+            }
+            if (message?.type === 'notificationToDelete') {
+                ws.send(JSON.stringify({ type: 'notificationToDelete', content: 'Project deleted!' }));
+            }
+            if (message?.type === 'invitation') {
+                ws.send(JSON.stringify({ type: 'invitation', content: 'Invitation from admin! Click to admit!' }));
             }
         });
     });

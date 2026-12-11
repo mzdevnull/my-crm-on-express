@@ -1,3 +1,4 @@
+import { TeamMember } from "./team-member.entity";
 import { DataSource } from "typeorm";
 import { User } from "./user.entity";
 import { Client } from "./clients.entity";
@@ -8,7 +9,7 @@ import { Expenses } from "./expenses.entity";
 export const myDataSource = new DataSource({
   type: "better-sqlite3",
   database: process.env.SQLITE_PATH || "database.sqlite",
-  entities: [User, Client, Projects, Tasks, Invoices, Expenses],
+  entities: [TeamMember, User, Client, Projects, Tasks, Invoices, Expenses],
   logging: true,
   synchronize: true,
 });

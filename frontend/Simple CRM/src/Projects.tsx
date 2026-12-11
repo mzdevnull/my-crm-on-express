@@ -37,13 +37,13 @@ function Projects() {
   const [selectedClientId, setSelectedClientId] = useState<string>('');
   const [notice, setNotice] = useState<{ content: string } | null>(null);
 
-  function notifyProjectCreated() {
+  function sendProjectNotification(type: 'notification' | 'notificationToDelete') {
     const token = localStorage.getItem('token')
     if (!token) return;
     const socket = new WebSocket('ws://localhost:3000?token=' + encodeURIComponent(token))
 
     socket.onopen = () => {
-      socket.send(JSON.stringify({ type: 'notification' }));
+      socket.send(JSON.stringify({ type }));
     };
 
     socket.onmessage = (event) => {
@@ -122,7 +122,7 @@ function Projects() {
       setDue("");
       setProgress(0);
       setIsAddOpen(false);
-      notifyProjectCreated();
+      sendProjectNotification('notification');
     } catch (error) {
       console.error("Ошибка запроса:", error);
     }
@@ -144,6 +144,7 @@ function Projects() {
         currentProjects.filter((project) => project.id !== projectId),
       );
       if (selectedProject?.id === projectId) setSelectedProject(null);
+      sendProjectNotification('notificationToDelete');
     } catch (error) {
       console.error("Ошибка запроса при удалении проекта:", error);
     }
