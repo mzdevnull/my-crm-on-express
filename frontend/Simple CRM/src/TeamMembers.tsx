@@ -1,5 +1,5 @@
 import { API_URL } from "./api";
-import { useRef, useState } from "react";
+import { useRef, useState,useEffect } from "react";
 import { useUserList, type WorkspaceUser } from "./useUserList";
 import "./TeamMembers.css";
 
@@ -24,7 +24,39 @@ export default function TeamMembers() {
   const [pending, setPending] = useState<number[]>([]);
   const [addError, setAddError] = useState("");
    const [invitationText, setInvitationText] = useState('');
+  const [invitations, setInvitations] = useState<{ senderId: number; content: string }[]>([]);
+  const [notice, setNotice] = useState<{ content: string } | null>(null);
+const socket = useRef<WebSocket | null>(null);
 
+useEffect(() => {
+    if (!notice) return;
+    const timer = window.setTimeout(() => setNotice(null), 5000);
+    return () => window.clearTimeout(timer);
+}, [notice]);
+
+useEffect(() => {
+    const token = localStorage.getItem('token');
+    if (!token) return;
+
+    socket.current = new WebSocket(
+        'ws://localhost:3000?token=' + encodeURIComponent(token)
+    );
+
+    socket.current.onmessage = function (event) {
+        try {
+          const message = JSON.parse(event.data);
+          console.log('work message', message);
+          if (typeof message.senderId === 'number' && typeof message.content === 'string') {
+            setInvitations(current => [...current, message]);
+            setNotice({ content: message.content || 'Invitation to join the team' });
+          }
+        } catch {
+          console.error('Invalid invitation message');
+        }
+    };
+
+    return () => socket.current?.close();
+}, []);
     function sendMemberInvitation(id: number,content: string) {
       const token = localStorage.getItem('token')
       if (!token) return;
@@ -32,24 +64,17 @@ export default function TeamMembers() {
 
       socket.onopen = () => {
         console.log('work open');
+        socket.send(JSON.stringify({
+          receiverId: id,
+          content: content
+        }))
       };
 
       socket.onmessage = function (event) {
         const message = JSON.parse(event.data)
         console.log('work message', message);
       }
-      if (socket && socket.readyState != WebSocket.OPEN) {
-        console.log('no connection');
-        return;
-
-      }
-      else {
-        socket.send(JSON.stringify({
-          receiverId: id,
-          content: content
-        }))
-
-      }
+      
     }
 
 
@@ -97,6 +122,9 @@ export default function TeamMembers() {
 
   return (
     <section className="member-page">
+      <div role="status">
+        {notice && <div className="project-toast"><span aria-hidden="true">✉</span>{notice.content}</div>}
+      </div>
       <header className="member-heading">
         <div>
           <h1>Team Members</h1>
@@ -106,6 +134,22 @@ export default function TeamMembers() {
           + Add member
         </button>
       </header>
+
+      {invitations.length > 0 && (
+        <section aria-label="Invitations" aria-live="polite">
+          <h2>Invitations</h2>
+          <ul className="member-panel">
+            {invitations.map((invitation, index) => (
+              <li className="member-row" key={index}>
+                <strong className="member-name">
+                  {users?.find(user => user.id === invitation.senderId)?.username ?? `User #${invitation.senderId}`}
+                </strong>
+                <span>{invitation.content || 'Invitation to join the team'}</span>
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
 
       <ul className="member-panel">
         {members?.map(({ id, username, role }) => (

@@ -1,7 +1,7 @@
 import { useEffect, useRef } from 'react';
 import './NorthstarScene.css';
 
-export default function NorthstarScene() {
+export default function NorthstarScene({ route = false }: { route?: boolean }) {
   const panel = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
@@ -17,7 +17,8 @@ export default function NorthstarScene() {
       dispose?.();
       dispose = undefined;
       if (desktop.matches && host) {
-        void import('./projectAssembly').then(({ mountProject }) => {
+        const load = route ? import('./projectRoute') : import('./projectAssembly');
+        void load.then(({ mountProject }) => {
           if (current === generation) dispose = mountProject(host);
         });
       }
@@ -30,7 +31,7 @@ export default function NorthstarScene() {
       desktop.removeEventListener('change', syncScene);
       dispose?.();
     };
-  }, []);
+  }, [route]);
 
-  return <div ref={panel} className="northstar-scene" aria-hidden="true" />;
+  return <div ref={panel} className={route ? "project-route" : "northstar-scene"} aria-hidden="true" />;
 }

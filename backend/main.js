@@ -1,5 +1,7 @@
 require("reflect-metadata");
 const { WebSocketServer } = require('ws');
+const jwt = require('jsonwebtoken');
+const { secretKey } = require('./config.js');
 const cors = require('cors');
 const express = require('express');
 const { myDataSource } = require('./db/app-data-source');
@@ -42,7 +44,22 @@ async function bootstrap() {
         console.log("Server started on http://localhost:3000");
     });
     const wss = new WebSocketServer({ server });
-    wss.on('connection', (ws) => {
+    const clients = new Map();
+    wss.on('connection', (ws, req) => {
+        const url = new URL(req.url, 'http://localhost');
+        const token = url.searchParams.get('token');
+        let user;
+        try {
+            user = jwt.verify(token, secretKey);
+        } catch {
+            ws.close(1008, 'invalid token');
+            return;
+        }
+        clients.set(user.id, ws);
+        ws.on('close', () => {
+            if (clients.get(user.id) === ws) clients.delete(user.id);
+        });
+
         ws.on('message', (data) => {
             let message;
             try {
@@ -56,8 +73,13 @@ async function bootstrap() {
             if (message?.type === 'notificationToDelete') {
                 ws.send(JSON.stringify({ type: 'notificationToDelete', content: 'Project deleted!' }));
             }
-            if (message?.type === 'invitation') {
-                ws.send(JSON.stringify({ type: 'invitation', content: 'Invitation from admin! Click to admit!' }));
+
+            if (typeof message?.receiverId !== 'number' && typeof message?.receiverId !== 'string') return;
+            const receiverId = Number(message.receiverId);
+            const content = message.content;
+            const client = clients.get(receiverId);
+            if (client && client.readyState === 1) {
+                client.send(JSON.stringify({ senderId: user.id, content }));
             }
         });
     });

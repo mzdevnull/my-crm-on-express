@@ -12,6 +12,17 @@ import Finance from "./Finance";
 import StoragePage from "./Storage";
 import ThemeToggle, { type Theme } from "./ThemeToggle";
 import "./theme.css";
+import "./Dashboard.css";
+import DashboardIcon from "./DashboardIcon";
+import NorthstarScene from "./NorthstarScene";
+
+const pageNames = {
+  dashboard: "Dashboard", team: "Team Members", clients: "Clients", projects: "Projects",
+  tasks: "Tasks", finance: "Finance", storage: "Storage", settings: "Settings",
+} as const;
+type Page = keyof typeof pageNames;
+const pages = Object.keys(pageNames) as Page[];
+
 interface Client {
   id: number;
   name: string;
@@ -77,7 +88,7 @@ function App() {
   const [isLoggedIn, setIsLoggedIn] = useState(false);
   const [showRegister, setShowRegister] = useState(false);
   const [user, setUser] = useState<User | null>(null);
-  const [currentPage, setCurrentPage] = useState<"team" | "dashboard" | "clients" | "projects" | "tasks" | "finance" | "storage" | "settings">("dashboard");
+  const [currentPage, setCurrentPage] = useState<Page>("dashboard");
   const [isTeamOpen, setIsTeamOpen] = useState(false);
   const [isOpen, setIsOpen] = useState(false);
   const [name, setName] = useState("");
@@ -85,7 +96,6 @@ function App() {
   const [email, setEmail] = useState("");
   const [editingClientId, setEditingClientId] = useState<number | null>(null);
   const [isEditOpen, setIsEditOpen] = useState(false);
-
   useLayoutEffect(() => {
     document.documentElement.dataset.theme = theme;
     localStorage.setItem("northstar-theme", theme);
@@ -268,12 +278,11 @@ function App() {
     setIsEditOpen(true);
   }
 
-  let workspacePrefs: { language: string; theme: string } = { language: "English", theme: theme === "dark" ? "Dark" : "Light" };
-  try {
-    workspacePrefs = { ...workspacePrefs, ...JSON.parse(localStorage.getItem("crm_settings") ?? "{}"), theme: theme === "dark" ? "Dark" : "Light" };
-  } catch {
-    // Use the visible defaults when saved preferences cannot be read.
-  }
+  const metrics = [
+    { page: "clients", label: "Клиенты", value: clients.length, detail: clients.length ? `Последний: ${clients[clients.length - 1].name}` : "Пока нет клиентов" },
+    { page: "projects", label: "Проекты", value: projects.length, detail: `В работе: ${projects.filter(project => project.status === "In progress").length}` },
+    { page: "tasks", label: "Задачи", value: taskSummary.total, detail: `В работе: ${taskSummary.active} · Готово: ${taskSummary.completed}` },
+  ] as const;
 
   return (
     <div className="dashboard">
@@ -283,7 +292,7 @@ function App() {
 
         <div className="dashboard-logo">
           <span className="logo-icon">N</span>
-          <span>NORTHSTAR</span>
+          <span>Northstar CRM</span>
         </div>
 
         <div className="workspace-selector">
@@ -292,81 +301,17 @@ function App() {
             <strong>Nexus workspace</strong>
             <small>Personal workspace</small>
           </div>
-          <span className="workspace-arrow">⌄</span>
+
         </div>
 
-        <div className="sidebar-section">
-          <p className="sidebar-label">WORKSPACE</p>
-
-          <nav className="sidebar-nav">
-            <div
-              className={`sidebar-link ${currentPage === "dashboard" ? "active" : ""}`}
-              onClick={() => setCurrentPage("dashboard")}
-            >
-              <span>▦</span>
-              Dashboard
-            </div>
-
-            <button type="button" className={`sidebar-link team-nav ${currentPage === "team" ? "active" : ""}`}
-              aria-current={currentPage === "team" ? "page" : undefined} onClick={() => setCurrentPage("team")}>
-              <span aria-hidden="true">♧</span> Team Members
+        <nav className="sidebar-nav" aria-label="Workspace">
+          {pages.map(page => (
+            <button type="button" key={page} className={`sidebar-link ${page === currentPage ? "active" : ""}`}
+              aria-current={page === currentPage ? "page" : undefined} onClick={() => setCurrentPage(page)}>
+              <DashboardIcon name={page} />{pageNames[page]}
             </button>
-
-            <div
-              className={`sidebar-link ${currentPage === "clients" ? "active" : ""}`}
-              onClick={() => setCurrentPage("clients")}
-            >
-              <span>♧</span>
-              Clients
-            </div>
-
-            <div
-              className={`sidebar-link ${currentPage === "projects" ? "active" : ""}`}
-              onClick={() => setCurrentPage("projects")}
-            >
-              <span>▣</span>
-              Projects
-            </div>
-
-            <div
-              className={`sidebar-link ${currentPage === "tasks" ? "active" : ""}`}
-              onClick={() => setCurrentPage("tasks")}
-            >
-              <span>✓</span>
-              Tasks
-            </div>
-
-            <div
-              className={`sidebar-link ${currentPage === "finance" ? "active" : ""}`}
-              onClick={() => setCurrentPage("finance")}
-            >
-              <span>◷</span>
-              Finance
-            </div>
-
-            <div
-              className={`sidebar-link storage-link ${currentPage === "storage" ? "active" : ""}`}
-              onClick={() => setCurrentPage("storage")}
-            >
-              <span>◫</span>
-              Storage
-            </div>
-          </nav>
-        </div>
-
-        <div className="sidebar-section">
-          <p className="sidebar-label">PREFERENCES</p>
-
-          <nav className="sidebar-nav">
-            <div
-              className={`sidebar-link ${currentPage === "settings" ? "active" : ""}`}
-              onClick={() => setCurrentPage("settings")}
-            >
-              <span>⚙</span>
-              Settings
-            </div>
-          </nav>
-        </div>
+          ))}
+        </nav>
 
         <div className="sidebar-profile">
           <div className="profile-avatar">{user?.username.charAt(0).toUpperCase()}</div>
@@ -376,7 +321,7 @@ function App() {
             <small>Workspace admin</small>
           </div>
 
-          <span className="profile-menu">•••</span>
+
         </div>
 
       </aside>
@@ -388,13 +333,17 @@ function App() {
         {/* HEADER */}
         <header className="dashboard-header">
 
+          <select className="mobile-page-select" aria-label="Раздел" value={currentPage}
+            onChange={event => setCurrentPage(event.target.value as Page)}>
+            {pages.map(page => <option key={page} value={page}>{pageNames[page]}</option>)}
+          </select>
           <div className="breadcrumb">
-          {currentPage === "team" ? <button className="team-workspace-link" onClick={() => setCurrentPage("dashboard")}>Workspace</button> : "Workspace"} <span>/</span> {currentPage === "team" ? "Team Members" : currentPage === "projects" ? "Projects" : currentPage === "clients" ? "Clients" : currentPage === "tasks" ? "Tasks" : currentPage === "finance" ? "Finance" : currentPage === "storage" ? "Storage" : currentPage === "settings" ? "Settings" : "Dashboard"}
+          {currentPage === "team" ? <button className="team-workspace-link" onClick={() => setCurrentPage("dashboard")}>Workspace</button> : "Workspace"} <span>/</span> {pageNames[currentPage]}
           </div>
 
           <div className="header-actions">
             <ThemeToggle theme={theme} onToggle={toggleTheme} />
-            <button className="notification-button">♧</button>
+            <button className="notification-button" aria-label="Notifications"><DashboardIcon name="bell" /></button>
 
             <div className="header-user">
               <div className="header-avatar">{user?.username.charAt(0).toUpperCase()}</div>
@@ -437,82 +386,38 @@ function App() {
         ) : currentPage === "clients" || currentPage === "dashboard" ? (
           <section className="dashboard-content">
 
-            {/* WELCOME */}
-            <div className="dashboard-welcome">
-
-              <div>
-                <span className="welcome-label">{currentPage === "dashboard" ? "OVERVIEW" : "CLIENT MANAGEMENT"}</span>
-                <h1>{currentPage === "dashboard" ? `Good morning, ${user?.username}` : "Clients"}</h1>
-                <p>{currentPage === "dashboard" ? "Here's what's happening with your workspace today." : "Manage your client relationships."}</p>
-              </div>
-
-              <div className="dashboard-actions">
-                {currentPage === "dashboard" && (
-                  <button type="button" className="team-mobile-link" onClick={() => setCurrentPage("team")}>Team Members</button>
-                )}
-                {currentPage === "dashboard" && (
-                  <button type="button" className="add-client-button" onClick={() => setIsTeamOpen(true)}>
-                    Create Team
-                  </button>
-                )}
-                <button
-                  className="add-client-button"
-                  onClick={() => setIsOpen(true)}
-                >
-                  <span>+</span>
-                  Add client
-                </button>
-              </div>
-              {isTeamOpen && currentPage === "dashboard" && <CreateTeamDialog onClose={() => setIsTeamOpen(false)} />}
-
-            </div>
-
-
-            {/* STATISTICS */}
-            {currentPage === "dashboard" && (
-              <div className="dashboard-overview-cards">
-                <button className="dashboard-overview-card" type="button" onClick={() => setCurrentPage("clients")}>
-                  <span className="dashboard-overview-icon blue">♧</span>
-                  <span className="dashboard-overview-label">Clients</span>
-                  <strong>{clients.length}</strong>
-                  <small>{clients.length ? `${clients.length} client record${clients.length === 1 ? "" : "s"}` : "No clients yet"}</small>
-                  {clients.length > 0 && <span className="dashboard-overview-detail">Latest: {clients[clients.length - 1].name}</span>}
-                </button>
-
-                <button className="dashboard-overview-card" type="button" onClick={() => setCurrentPage("projects")}>
-                  <span className="dashboard-overview-icon purple">▣</span>
-                  <span className="dashboard-overview-label">Projects</span>
-                  <strong>{projects.length}</strong>
-                  <small>{projects.filter((project) => project.status === "In progress").length} in progress</small>
-                  <span className="dashboard-overview-detail">Open project list →</span>
-                </button>
-
-                <button className="dashboard-overview-card" type="button" onClick={() => setCurrentPage("tasks")}>
-                  <span className="dashboard-overview-icon green">✓</span>
-                  <span className="dashboard-overview-label">Tasks</span>
-                  <strong>{taskSummary.total}</strong>
-                  <small>{taskSummary.active} in progress · {taskSummary.waiting} to do</small>
-                  <span className="dashboard-overview-detail">{taskSummary.completed} completed</span>
-                </button>
-
-                <button className="dashboard-overview-card" type="button" onClick={() => setCurrentPage("settings")}>
-                  <span className="dashboard-overview-icon amber">⚙</span>
-                  <span className="dashboard-overview-label">Settings</span>
-                  <strong className="dashboard-overview-value">{workspacePrefs.language}</strong>
-                  <small>{workspacePrefs.theme} theme</small>
-                  <span className="dashboard-overview-detail">Workspace preferences →</span>
-                </button>
-
-                <div className="dashboard-overview-card dashboard-overview-static">
-                  <span className="dashboard-overview-icon slate">◷</span>
-                  <span className="dashboard-overview-label">Finance</span>
-                  <strong className="dashboard-overview-value">No records</strong>
-                  <small>Finance tracking is not set up</small>
-                  <span className="dashboard-overview-detail">No finance data available</span>
+            {currentPage === "dashboard" ? (
+              <>
+                <div className="workspace-hero">
+                  <div className="hero-copy">
+                    <h1>Здравствуйте,<br />{user.username}</h1>
+                    <div className="hero-actions">
+                      <button type="button" onClick={() => setIsOpen(true)}><DashboardIcon name="plus" />Add client</button>
+                      <button type="button" onClick={() => setIsTeamOpen(true)}><DashboardIcon name="team" />Create Team</button>
+                    </div>
+                  </div>
+                  <NorthstarScene route />
                 </div>
+                {isTeamOpen && <CreateTeamDialog onClose={() => setIsTeamOpen(false)} />}
+                <div className="workspace-metrics">
+                  {metrics.map(({ page, label, value, detail }) => (
+                    <button className="workspace-metric" key={page} onClick={() => setCurrentPage(page)}>
+                      <span className="metric-name"><DashboardIcon name={page} />{label}</span>
+                      <strong>{value}</strong><small>{detail}</small>
+                    </button>
+                  ))}
+                </div>
+                <div className="workspace-shortcuts">
+                  <button onClick={() => setCurrentPage("settings")}><DashboardIcon name="settings" />Настройки<DashboardIcon name="arrow" /></button>
+                  <button onClick={() => setCurrentPage("finance")}><DashboardIcon name="finance" />Финансы<DashboardIcon name="arrow" /></button>
+                </div>
+              </>
+            ) : (
+              <div className="dashboard-welcome">
+                <div><span className="welcome-label">CLIENT MANAGEMENT</span><h1>Clients</h1><p>Manage your client relationships.</p></div>
+                <button className="add-client-button" onClick={() => setIsOpen(true)}><span>+</span>Add client</button>
               </div>
             )}
-
 
             {/* MAIN GRID */}
             {currentPage === "clients" && <div className="dashboard-grid clients-only-grid">
