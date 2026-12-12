@@ -1,8 +1,7 @@
 import { API_URL } from './api';
 import { useState } from 'react';
-import './register.css';
-import NorthstarScene from './NorthstarScene';
-import ThemeToggle, { type Theme } from './ThemeToggle';
+import AuthLayout from './AuthLayout';
+import type { Theme } from './ThemeToggle';
 
 interface RegisterProps {
   theme: Theme;
@@ -69,107 +68,73 @@ function Register({ theme, onToggleTheme, onSwitchToLogin, onLogin, onResult }: 
   };
 
   return (
-    <>
-      <div className="register-page">
-      <div className="auth-theme-toggle"><ThemeToggle theme={theme} onToggle={onToggleTheme} /></div>
-      <section className="register-brand">
-        <div className="brand-logo">N</div>
-
-        <div className="brand-content">
-          <span className="brand-label">NORTHSTAR CRM</span>
-
-          <h1>
-            Organize your work.
-            <br />
-            Grow your business.
-          </h1>
-
-          <p>
-            One workspace for your clients, projects,
-            deals and everyday tasks.
-          </p>
+    <AuthLayout
+      theme={theme}
+      onToggleTheme={onToggleTheme}
+      title="Создать аккаунт"
+      description="Введите данные для регистрации в CRM."
+    >
+      <form onSubmit={(event) => {
+        event.preventDefault();
+        handleRegister(username, email, password);
+      }}>
+        <div className="auth-field">
+          <label htmlFor="register-email">Электронная почта</label>
+          <input
+            id="register-email"
+            type="email"
+            placeholder="name@company.com"
+            value={email}
+            onChange={(e) => setEmail(e.target.value)}
+            autoComplete="email"
+            required
+          />
         </div>
 
-        <div className="brand-footer">
-          © 2026 NORTHSTAR CRM
-        </div>
-      </section>
-
-      <main className="register-content">
-        <div className="auth-layout">
-        <div className="register-card">
-          <div className="register-heading">
-            <span className="register-label">GET STARTED</span>
-            <h2>Create your account</h2>
-            <p>Fill in your details to get started with NORTHSTAR.</p>
-          </div>
-
-          <form onSubmit={(event) => {
-            event.preventDefault();
-            handleRegister(username, email, password);
-          }}>
-            <div className="register-field">
-              <label htmlFor="register-email">Email</label>
-              <input
-                id="register-email"
-                type="email"
-                placeholder="name@company.com"
-                value={email}
-                onChange={(e) => setEmail(e.target.value)}
-                autoComplete="email"
-                required
-              />
-            </div>
-
-            <div className="register-field">
-              <label>Username</label>
-              <input
-                placeholder="Enter your username"
-                type="text"
-                value={username}
-                onChange={(e) => setUsername(e.target.value)}
-                required
-              />
-            </div>
-
-            <div className="register-field">
-              <label>Password</label>
-              <input
-                placeholder="Create a password"
-                type="password"
-                value={password}
-                onChange={(e) => setPassword(e.target.value)}
-                required
-              />
-            </div>
-            <button className="register-submit" type="submit">
-              Create account
-              <span>→</span>
-            </button>
-          </form>
-
-          {result && (
-            <p className="register-result">
-              {result}
-            </p>
-          )}
-
-          <div className="register-switch">
-            <span>Already have an account?</span>
-            <button type="button" onClick={onSwitchToLogin}>
-              Log in
-            </button>
-          </div>
-        </div>
-        <NorthstarScene />
+        <div className="auth-field">
+          <label htmlFor="register-username">Имя пользователя</label>
+          <input
+            id="register-username"
+            autoComplete="username"
+            placeholder="Введите имя пользователя"
+            type="text"
+            value={username}
+            onChange={(e) => setUsername(e.target.value)}
+            required
+          />
         </div>
 
-        <div className="register-bottom">
-          Secure workspace · NORTHSTAR CRM
+        <div className="auth-field">
+          <label htmlFor="register-password">Пароль</label>
+          <input
+            id="register-password"
+            autoComplete="new-password"
+            placeholder="Придумайте пароль"
+            type="password"
+            value={password}
+            onChange={(e) => setPassword(e.target.value)}
+            required
+          />
         </div>
-      </main>
-    </div>
-    </>
+        <button className="auth-submit" type="submit">
+          Создать аккаунт
+          <span>→</span>
+        </button>
+      </form>
+
+      {result && (
+        <p role="status" className="auth-result">
+          {result}
+        </p>
+      )}
+
+      <div className="auth-switch">
+        <span>Уже есть аккаунт?</span>
+        <button type="button" onClick={onSwitchToLogin}>
+          Войти
+        </button>
+      </div>
+    </AuthLayout>
   );
 }
 

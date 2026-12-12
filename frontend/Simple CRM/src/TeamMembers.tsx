@@ -23,23 +23,36 @@ export default function TeamMembers() {
   const { users: members, setUsers: setMembers, failed: loadFailed } = useUserList(membersPath);
   const [pending, setPending] = useState<number[]>([]);
   const [addError, setAddError] = useState("");
-  const [notice, setNotice] = useState<{ content: string } | null>(null);
-  function sendMemberInvitation(type: 'invitation') {
-    const token = localStorage.getItem('token')
-    if (!token) return;
-    const socket = new WebSocket('ws://localhost:3000?token=' + encodeURIComponent(token))
+   const [invitationText, setInvitationText] = useState('');
 
-    socket.onopen = () => {
-      socket.send(JSON.stringify({ type }));
-    };
+    function sendMemberInvitation(id: number,content: string) {
+      const token = localStorage.getItem('token')
+      if (!token) return;
+      const socket = new WebSocket('ws://localhost:3000?token=' + encodeURIComponent(token))
 
-    socket.onmessage = (event) => {
-      const message = JSON.parse(event.data);
-      console.log('work message', message);
-      setNotice(message);
-      socket.close();
-    };
-  }
+      socket.onopen = () => {
+        console.log('work open');
+      };
+
+      socket.onmessage = function (event) {
+        const message = JSON.parse(event.data)
+        console.log('work message', message);
+      }
+      if (socket && socket.readyState != WebSocket.OPEN) {
+        console.log('no connection');
+        return;
+
+      }
+      else {
+        socket.send(JSON.stringify({
+          receiverId: id,
+          content: content
+        }))
+
+      }
+    }
+
+
 
   async function addMember(id: number) {
     setPending(current => [...current, id]);
@@ -148,10 +161,20 @@ export default function TeamMembers() {
                     type="button"
                     className="member-add"
                     disabled={isAdded || isPending}
-                    onClick={() => addMember(id)}
+                    onClick={() => {
+                      addMember(id);
+                      sendMemberInvitation(id,invitationText);
+                    }}
                   >
                     {label}
                   </button>
+                  <input
+        type="text"
+        placeholder="Invitation:"
+        value={invitationText}
+        onChange={(e) => setInvitationText(e.target.value)}
+      />
+
                 </li>
               );
             })}
