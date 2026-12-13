@@ -81,6 +81,15 @@ async function bootstrap() {
             if (client && client.readyState === 1) {
                 client.send(JSON.stringify({ senderId: user.id, content }));
             }
+            if (message.type === "updateClients") {
+                wss.clients.forEach((client) => {
+                    if (client !== ws && client.readyState === 1) {
+                        client.send(JSON.stringify({
+                            type: "updateClients"
+                        }));
+                    }
+                });
+            }
         });
     });
 }

@@ -2,6 +2,20 @@ import { API_URL } from './api';
 import { useEffect, useState } from "react";
 import "./Finance.css";
 
+const labels: Record<string, string> = {
+  "Paid": "Оплачен",
+  "Draft": "Черновик",
+  "Overdue": "Просрочен",
+  "Partially Paid": "Частично оплачен",
+  "Pending": "Ожидает оплаты",
+  "Other": "Прочее",
+  "Software": "Программы",
+  "Hosting": "Хостинг",
+  "Marketing": "Маркетинг",
+  "Salaries": "Зарплаты",
+  "Equipment": "Оборудование",
+};
+
 interface Invoice {
   id: number;
   invoiceNumber: string;
@@ -26,12 +40,12 @@ interface Expense {
 const money = (amount: number) => new Intl.NumberFormat("en-US", { style: "currency", currency: "USD", maximumFractionDigits: 0 }).format(amount);
 
 const months = [
-  { label: "Jul", revenue: 48, expenses: 26 },
-  { label: "Aug", revenue: 67, expenses: 34 },
-  { label: "Sep", revenue: 56, expenses: 30 },
-  { label: "Oct", revenue: 76, expenses: 42 },
-  { label: "Nov", revenue: 62, expenses: 36 },
-  { label: "Dec", revenue: 91, expenses: 48 },
+  { label: "Июл", revenue: 48, expenses: 26 },
+  { label: "Авг", revenue: 67, expenses: 34 },
+  { label: "Сен", revenue: 56, expenses: 30 },
+  { label: "Окт", revenue: 76, expenses: 42 },
+  { label: "Ноя", revenue: 62, expenses: 36 },
+  { label: "Дек", revenue: 91, expenses: 48 },
 ];
 
 function Finance() {
@@ -66,18 +80,18 @@ function Finance() {
         body: JSON.stringify({ invoiceNumber, amount: Number(invoiceAmount), issueDate: invoiceDate, dueDate: invoiceDueDate, status: invoiceStatus }),
       });
       const data = await response.json();
-      if (!response.ok) { setFinanceError(data.error || "Could not add invoice"); return; }
+      if (!response.ok) { setFinanceError(data.error || "Не удалось добавить счёт"); return; }
       setInvoices((current) => [data, ...current]);
       setInvoiceNumber(""); setInvoiceAmount(""); setInvoiceDate(""); setInvoiceDueDate(""); setInvoiceStatus("Pending"); setFinanceError(""); setShowInvoiceForm(false);
-    } catch { setFinanceError("Could not connect to the server"); }
+    } catch { setFinanceError("Нет соединения с сервером"); }
   }
 
   async function deleteInvoice(id: number) {
     try {
       const response = await fetch(`${API_URL}/invoices/${id}`, { method: "DELETE", headers: { Authorization: `Bearer ${localStorage.getItem("token")}` } });
-      if (!response.ok) { setFinanceError("Could not delete invoice"); return; }
+      if (!response.ok) { setFinanceError("Не удалось удалить счёт"); return; }
       setInvoices((current) => current.filter((invoice) => invoice.id !== id)); setFinanceError("");
-    } catch { setFinanceError("Could not connect to the server"); }
+    } catch { setFinanceError("Нет соединения с сервером"); }
   }
 
   async function addExpense(event: React.FormEvent<HTMLFormElement>) {
@@ -89,18 +103,18 @@ function Finance() {
         body: JSON.stringify({ title: expenseTitle, amount: Number(expenseAmount), category: expenseCategory, date: expenseDate, status: "Paid" }),
       });
       const data = await response.json();
-      if (!response.ok) { setFinanceError(data.error || "Could not add expense"); return; }
+      if (!response.ok) { setFinanceError(data.error || "Не удалось добавить расход"); return; }
       setExpenses((current) => [data, ...current]);
       setExpenseTitle(""); setExpenseAmount(""); setExpenseCategory("Other"); setExpenseDate(""); setFinanceError(""); setShowExpenseForm(false);
-    } catch { setFinanceError("Could not connect to the server"); }
+    } catch { setFinanceError("Нет соединения с сервером"); }
   }
 
   async function deleteExpense(id: number) {
     try {
       const response = await fetch(`${API_URL}/expenses/${id}`, { method: "DELETE", headers: { Authorization: `Bearer ${localStorage.getItem("token")}` } });
-      if (!response.ok) { setFinanceError("Could not delete expense"); return; }
+      if (!response.ok) { setFinanceError("Не удалось удалить расход"); return; }
       setExpenses((current) => current.filter((expense) => expense.id !== id)); setFinanceError("");
-    } catch { setFinanceError("Could not connect to the server"); }
+    } catch { setFinanceError("Нет соединения с сервером"); }
   }
 
   const totalRevenue = invoices.reduce((sum, invoice) => sum + Number(invoice.amount || 0), 0);
@@ -111,32 +125,30 @@ function Finance() {
     <main className="finance-page">
       <header className="finance-heading">
         <div>
-          <span className="finance-eyebrow">NORTHSTAR · WORKSPACE</span>
-          <h1>Finance</h1>
-          <p>A clear view of your business finances.</p>
+          <h1>Финансы</h1>
         </div>
-        <div className="finance-period"><span className="period-dot" /> December 2026 <span aria-hidden="true">⌄</span></div>
+        <div className="finance-period"><span className="period-dot" /> Декабрь 2026 <span aria-hidden="true">⌄</span></div>
       </header>
 
-      <nav className="finance-nav" aria-label="Finance sections">
-        <a className="active" href="#finance-overview">Overview</a>
-        <a href="#finance-invoices">Invoices</a>
-        <a href="#finance-payments">Payments</a>
-        <a href="#finance-expenses">Expenses</a>
+      <nav className="finance-nav" aria-label="Разделы финансов">
+        <a className="active" href="#finance-overview">Обзор</a>
+        <a href="#finance-invoices">Счета</a>
+        <a href="#finance-payments">Платежи</a>
+        <a href="#finance-expenses">Расходы</a>
       </nav>
 
       <section id="finance-overview" className="finance-overview">
         <div className="finance-metrics">
-          <article className="finance-metric"><div><span>Revenue</span><b className="finance-metric-icon violet">↗</b></div><strong>{money(totalRevenue)}</strong><small>From {invoices.length} invoices</small></article>
-          <article className="finance-metric"><div><span>Payments</span><b className="finance-metric-icon green">✓</b></div><strong>{money(totalPaid)}</strong><small>Payments received</small></article>
-          <article className="finance-metric"><div><span>Expenses</span><b className="finance-metric-icon blue">↘</b></div><strong>{money(totalExpenses)}</strong><small>Across {expenses.length} records</small></article>
-          <article className="finance-metric"><div><span>Outstanding</span><b className="finance-metric-icon amber">◷</b></div><strong>{money(totalOutstanding)}</strong><small>Open invoice balance</small></article>
+          <article className="finance-metric"><div><span>Доходы</span><b className="finance-metric-icon violet">↗</b></div><strong>{money(totalRevenue)}</strong><small>Счетов: {invoices.length}</small></article>
+          <article className="finance-metric"><div><span>Платежи</span><b className="finance-metric-icon green">✓</b></div><strong>{money(totalPaid)}</strong><small>Полученные платежи</small></article>
+          <article className="finance-metric"><div><span>Расходы</span><b className="finance-metric-icon blue">↘</b></div><strong>{money(totalExpenses)}</strong><small>Записей: {expenses.length}</small></article>
+          <article className="finance-metric"><div><span>К оплате</span><b className="finance-metric-icon amber">◷</b></div><strong>{money(totalOutstanding)}</strong><small>Остаток по счетам</small></article>
         </div>
 
         <article className="finance-card finance-chart-card">
           <header className="finance-card-header">
-            <div><h2>Income &amp; expenses</h2><p>Monthly financial activity</p></div>
-            <div className="chart-legend"><span><i className="legend-revenue" />Revenue</span><span><i className="legend-expenses" />Expenses</span></div>
+            <div><h2>Доходы и расходы</h2><p>По месяцам</p></div>
+            <div className="chart-legend"><span><i className="legend-revenue" />Доходы</span><span><i className="legend-expenses" />Расходы</span></div>
           </header>
           <div className="finance-chart">
             <div className="chart-scale"><span>$12k</span><span>$8k</span><span>$4k</span><span>$0</span></div>
@@ -154,31 +166,31 @@ function Finance() {
       </section>
 
       <section id="finance-invoices" className="finance-card finance-table-card">
-        <header className="finance-card-header table-heading"><div><h2>Invoices</h2><p>Recent invoices and payment status</p></div><div className="finance-table-actions"><span className="table-count">{invoices.length} invoices</span><button className="finance-add-button" type="button" onClick={() => { setShowInvoiceForm(!showInvoiceForm); setFinanceError(""); }}>＋ Add invoice</button></div></header>
-        {showInvoiceForm && <form className="finance-inline-form" onSubmit={addInvoice}><label>Invoice number<input value={invoiceNumber} onChange={(event) => setInvoiceNumber(event.target.value)} required /></label><label>Amount<input type="number" min="0.01" step="0.01" value={invoiceAmount} onChange={(event) => setInvoiceAmount(event.target.value)} required /></label><label>Issued<input type="date" value={invoiceDate} onChange={(event) => setInvoiceDate(event.target.value)} /></label><label>Due date<input type="date" value={invoiceDueDate} onChange={(event) => setInvoiceDueDate(event.target.value)} /></label><label>Status<select value={invoiceStatus} onChange={(event) => setInvoiceStatus(event.target.value)}><option>Draft</option><option>Pending</option><option>Partially Paid</option><option>Paid</option><option>Overdue</option></select></label><button className="finance-add-button" type="submit">Save invoice</button></form>}
+        <header className="finance-card-header table-heading"><div><h2>Счета</h2><p>Последние счета и статус оплаты</p></div><div className="finance-table-actions"><span className="table-count">Счетов: {invoices.length}</span><button className="finance-add-button" type="button" onClick={() => { setShowInvoiceForm(!showInvoiceForm); setFinanceError(""); }}>＋ Добавить счёт</button></div></header>
+        {showInvoiceForm && <form className="finance-inline-form" onSubmit={addInvoice}><label>Номер счёта<input value={invoiceNumber} onChange={(event) => setInvoiceNumber(event.target.value)} required /></label><label>Сумма<input type="number" min="0.01" step="0.01" value={invoiceAmount} onChange={(event) => setInvoiceAmount(event.target.value)} required /></label><label>Дата выставления<input type="date" value={invoiceDate} onChange={(event) => setInvoiceDate(event.target.value)} /></label><label>Срок<input type="date" value={invoiceDueDate} onChange={(event) => setInvoiceDueDate(event.target.value)} /></label><label>Статус<select value={invoiceStatus} onChange={(event) => setInvoiceStatus(event.target.value)}><option value="Draft">Черновик</option><option value="Pending">Ожидает оплаты</option><option value="Partially Paid">Частично оплачен</option><option value="Paid">Оплачен</option><option value="Overdue">Просрочен</option></select></label><button className="finance-add-button" type="submit">Сохранить счёт</button></form>}
         {financeError && <p className="finance-error" role="status">{financeError}</p>}
-        <div className="finance-table-wrap"><table className="finance-table"><thead><tr><th>Invoice</th><th>Client</th><th>Project</th><th>Issued</th><th>Due date</th><th>Amount</th><th>Status</th><th>Action</th></tr></thead><tbody>
-          {invoices.map((invoice) => <tr key={invoice.id}><td className="invoice-number">{invoice.invoiceNumber}</td><td><ClientName name={invoice.client?.name || "—"} /></td><td>{invoice.project?.title || "—"}</td><td>{invoice.issueDate || "—"}</td><td>{invoice.dueDate || "—"}</td><td className="money-cell">{money(Number(invoice.amount))}</td><td><Status kind={invoice.status === "Partially Paid" ? "partial" : invoice.status.toLowerCase()}>{invoice.status}</Status></td><td><button className="finance-delete-button" type="button" onClick={() => deleteInvoice(invoice.id)}>Delete</button></td></tr>)}
-          {invoices.length === 0 && <tr><td className="finance-empty-cell" colSpan={8}>No invoices yet.</td></tr>}
+        <div className="finance-table-wrap"><table className="finance-table"><thead><tr><th>Счёт</th><th>Клиент</th><th>Проект</th><th>Дата выставления</th><th>Срок</th><th>Сумма</th><th>Статус</th><th>Действия</th></tr></thead><tbody>
+          {invoices.map((invoice) => <tr key={invoice.id}><td className="invoice-number">{invoice.invoiceNumber}</td><td><ClientName name={invoice.client?.name || "—"} /></td><td>{invoice.project?.title || "—"}</td><td>{invoice.issueDate || "—"}</td><td>{invoice.dueDate || "—"}</td><td className="money-cell">{money(Number(invoice.amount))}</td><td><Status kind={invoice.status === "Partially Paid" ? "partial" : invoice.status.toLowerCase()}>{labels[invoice.status] ?? invoice.status}</Status></td><td><button className="finance-delete-button" type="button" onClick={() => deleteInvoice(invoice.id)}>Удалить</button></td></tr>)}
+          {invoices.length === 0 && <tr><td className="finance-empty-cell" colSpan={8}>Счетов пока нет.</td></tr>}
         </tbody></table></div>
       </section>
 
       <section className="finance-lower-grid">
         <article id="finance-payments" className="finance-card finance-table-card">
-          <header className="finance-card-header table-heading"><div><h2>Payments</h2><p>Latest incoming payments</p></div><span className="table-count">2 payments</span></header>
-          <div className="finance-table-wrap"><table className="finance-table"><thead><tr><th>Client</th><th>Invoice</th><th>Date</th><th>Amount</th><th>Status</th></tr></thead><tbody>
-            <tr><td><ClientName name="Northwind Co." /></td><td className="invoice-number">INV-2026-042</td><td>Nov 28, 2026</td><td className="money-cell">$5,000</td><td><Status kind="paid">Received</Status></td></tr>
-            <tr><td><ClientName name="Acme Studio" /></td><td className="invoice-number">INV-2026-041</td><td>Nov 14, 2026</td><td className="money-cell">$8,400</td><td><Status kind="paid">Received</Status></td></tr>
+          <header className="finance-card-header table-heading"><div><h2>Платежи</h2><p>Последние поступления</p></div><span className="table-count">Платежей: 2</span></header>
+          <div className="finance-table-wrap"><table className="finance-table"><thead><tr><th>Клиент</th><th>Счёт</th><th>Дата</th><th>Сумма</th><th>Статус</th></tr></thead><tbody>
+            <tr><td><ClientName name="Northwind Co." /></td><td className="invoice-number">INV-2026-042</td><td>28 ноя 2026</td><td className="money-cell">$5,000</td><td><Status kind="paid">Получен</Status></td></tr>
+            <tr><td><ClientName name="Acme Studio" /></td><td className="invoice-number">INV-2026-041</td><td>14 ноя 2026</td><td className="money-cell">$8,400</td><td><Status kind="paid">Получен</Status></td></tr>
           </tbody></table></div>
         </article>
 
         <article id="finance-expenses" className="finance-card finance-table-card">
-          <header className="finance-card-header table-heading"><div><h2>Expenses</h2><p>Recent company expenses</p></div><div className="finance-table-actions"><span className="table-count">{expenses.length} expenses</span><button className="finance-add-button" type="button" onClick={() => { setShowExpenseForm(!showExpenseForm); setFinanceError(""); }}>＋ Add expense</button></div></header>
-          {showExpenseForm && <form className="finance-inline-form" onSubmit={addExpense}><label>Expense<input value={expenseTitle} onChange={(event) => setExpenseTitle(event.target.value)} required /></label><label>Amount<input type="number" min="0.01" step="0.01" value={expenseAmount} onChange={(event) => setExpenseAmount(event.target.value)} required /></label><label>Category<select value={expenseCategory} onChange={(event) => setExpenseCategory(event.target.value)}><option>Hosting</option><option>Software</option><option>Marketing</option><option>Salaries</option><option>Equipment</option><option>Other</option></select></label><label>Date<input type="date" value={expenseDate} onChange={(event) => setExpenseDate(event.target.value)} /></label><button className="finance-add-button" type="submit">Save expense</button></form>}
+          <header className="finance-card-header table-heading"><div><h2>Расходы</h2><p>Последние расходы компании</p></div><div className="finance-table-actions"><span className="table-count">Расходов: {expenses.length}</span><button className="finance-add-button" type="button" onClick={() => { setShowExpenseForm(!showExpenseForm); setFinanceError(""); }}>＋ Добавить расход</button></div></header>
+          {showExpenseForm && <form className="finance-inline-form" onSubmit={addExpense}><label>Расход<input value={expenseTitle} onChange={(event) => setExpenseTitle(event.target.value)} required /></label><label>Сумма<input type="number" min="0.01" step="0.01" value={expenseAmount} onChange={(event) => setExpenseAmount(event.target.value)} required /></label><label>Категория<select value={expenseCategory} onChange={(event) => setExpenseCategory(event.target.value)}><option value="Hosting">Хостинг</option><option value="Software">Программы</option><option value="Marketing">Маркетинг</option><option value="Salaries">Зарплаты</option><option value="Equipment">Оборудование</option><option value="Other">Прочее</option></select></label><label>Дата<input type="date" value={expenseDate} onChange={(event) => setExpenseDate(event.target.value)} /></label><button className="finance-add-button" type="submit">Сохранить расход</button></form>}
           {financeError && <p className="finance-error" role="status">{financeError}</p>}
-          <div className="finance-table-wrap"><table className="finance-table"><thead><tr><th>Expense</th><th>Category</th><th>Date</th><th>Amount</th><th>Action</th></tr></thead><tbody>
-            {expenses.map((expense) => <tr key={expense.id}><td>{expense.title}</td><td><Category>{expense.category}</Category></td><td>{expense.date || "—"}</td><td className="money-cell">{money(Number(expense.amount))}</td><td><button className="finance-delete-button" type="button" onClick={() => deleteExpense(expense.id)}>Delete</button></td></tr>)}
-            {expenses.length === 0 && <tr><td className="finance-empty-cell" colSpan={5}>No expenses yet.</td></tr>}
+          <div className="finance-table-wrap"><table className="finance-table"><thead><tr><th>Расход</th><th>Категория</th><th>Дата</th><th>Сумма</th><th>Действия</th></tr></thead><tbody>
+            {expenses.map((expense) => <tr key={expense.id}><td>{expense.title}</td><td><Category>{labels[expense.category] ?? expense.category}</Category></td><td>{expense.date || "—"}</td><td className="money-cell">{money(Number(expense.amount))}</td><td><button className="finance-delete-button" type="button" onClick={() => deleteExpense(expense.id)}>Удалить</button></td></tr>)}
+            {expenses.length === 0 && <tr><td className="finance-empty-cell" colSpan={5}>Расходов пока нет.</td></tr>}
           </tbody></table></div>
         </article>
       </section>

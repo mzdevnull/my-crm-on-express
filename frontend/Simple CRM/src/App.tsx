@@ -17,8 +17,8 @@ import DashboardIcon from "./DashboardIcon";
 import NorthstarScene from "./NorthstarScene";
 
 const pageNames = {
-  dashboard: "Dashboard", team: "Team Members", clients: "Clients", projects: "Projects",
-  tasks: "Tasks", finance: "Finance", storage: "Storage", settings: "Settings",
+  dashboard: "Обзор", team: "Команда", clients: "Клиенты", projects: "Проекты",
+  tasks: "Задачи", finance: "Финансы", storage: "Хранилище", settings: "Настройки",
 } as const;
 type Page = keyof typeof pageNames;
 const pages = Object.keys(pageNames) as Page[];
@@ -59,13 +59,13 @@ function CreateTeamDialog({ onClose }: { onClose: () => void }) {
     <dialog ref={dialog} className="client-modal team-dialog" aria-labelledby="team-title"
       onCancel={onClose}>
       <div className="modal-header">
-        <div><h2 id="team-title">Create Team</h2><p>Workspace users</p></div>
-        <button type="button" className="close-button" aria-label="Close" onClick={onClose}>×</button>
+        <div><h2 id="team-title">Создать команду</h2><p>Пользователи пространства</p></div>
+        <button type="button" className="close-button" aria-label="Закрыть" onClick={onClose}>×</button>
       </div>
-      {failed ? <p role="alert">Couldn’t load users.</p>
-        : users === null ? <p role="status">Loading users…</p>
-        : users.length === 0 ? <p>No users found.</p>
-        : <ul className="team-users">{users.map(user => <li key={user.id}>{user.username}</li>)}</ul>}
+      {failed ? <p role="alert">Не удалось загрузить пользователей.</p>
+        : users === null ? <p role="status">Загрузка пользователей…</p>
+          : users.length === 0 ? <p>Пользователи не найдены.</p>
+            : <ul className="team-users">{users.map(user => <li key={user.id}>{user.username}</li>)}</ul>}
     </dialog>
   );
 }
@@ -82,9 +82,10 @@ function App() {
       return "light";
     }
   });
+  const [metricStates, setMetricStates] = useState<Partial<Record<Page, "ready" | "error">>>({});
   const [clients, setClients] = useState<Client[]>([]);
   const [projects, setProjects] = useState<ProjectSummary[]>([]);
-  const [taskSummary, setTaskSummary] = useState<TaskSummary>({ total: 0, active: 0, waiting: 0, completed: 0 });
+  const [taskSummary] = useState<TaskSummary>({ total: 0, active: 0, waiting: 0, completed: 0 });
   const [isLoggedIn, setIsLoggedIn] = useState(false);
   const [showRegister, setShowRegister] = useState(false);
   const [user, setUser] = useState<User | null>(null);
@@ -107,35 +108,36 @@ function App() {
     }
   }, [theme]);
 
+  useLayoutEffect(() => {
+    window.scrollTo(0, 0);
+  }, [currentPage]);
+  async function loadClients() {
+    const token = localStorage.getItem("token");
+
+    try {
+      const response = await fetch(`${API_URL}/clients`, {
+        headers: { Authorization: `Bearer ${token}` },
+      });
+
+      if (!response.ok) throw new Error(`HTTP ${response.status}`);
+
+      const rows: Client[] = await response.json();
+
+      setClients(rows);
+      setMetricStates(current => ({ ...current, clients: "ready" }));
+    } catch {
+      setMetricStates(current => ({ ...current, clients: "error" }));
+    }
+  }
+  useEffect(() => {
+    void loadClients();
+  }, [isLoggedIn]);
+
   function toggleTheme() {
     setTheme((current) => current === "dark" ? "light" : "dark");
   }
 
-  useEffect(() => {
-    if (!isLoggedIn) return;
-    const token = localStorage.getItem("token");
-    const headers = { Authorization: `Bearer ${token}` };
 
-    fetch(`${API_URL}/clients`, { headers })
-      .then((response) => response.ok ? response.json() : [])
-      .then((data: Client[]) => setClients(data))
-      .catch((error) => console.error("Failed to load clients:", error));
-
-    fetch(`${API_URL}/projects`, { headers })
-      .then((response) => response.ok ? response.json() : [])
-      .then((data: ProjectSummary[]) => setProjects(data))
-      .catch((error) => console.error("Failed to load projects:", error));
-
-    fetch(`${API_URL}/tasks`, { headers })
-      .then((response) => response.ok ? response.json() : [])
-      .then((data: Array<{ status: string }>) => setTaskSummary({
-        total: data.length,
-        active: data.filter((task) => task.status === "In progress").length,
-        waiting: data.filter((task) => task.status === "To do").length,
-        completed: data.filter((task) => task.status === "Completed").length,
-      }))
-      .catch((error) => console.error("Failed to load task summary:", error));
-  }, [isLoggedIn, currentPage]);
 
   function loginUser(userData: User) {
     localStorage.setItem("username", userData.username);
@@ -171,9 +173,13 @@ function App() {
       />
     );
   }
+
   async function addClient(e: React.FormEvent) {
     e.preventDefault();
-    const token = localStorage.getItem("token");
+    const token = localStorage.getItem('token')
+    if (!token) return;
+    const socket = new WebSocket('ws://localhost:3000?token=' + encodeURIComponent(token))
+
     try {
       const body = { name, company, email };
       const response = await fetch(`${API_URL}/clients`, {
@@ -197,8 +203,25 @@ function App() {
         console.error("[ERROR] Server error:", data);
         return;
       }
+      socket.onopen = () => {
+        console.log('work open');
+        socket.send(JSON.stringify({
+          type: "updateClients"
+        }))
+      };
 
-      setClients((prev) => [...prev, data.savedClient]);
+      socket.onmessage = function (event) {
+        const message = JSON.parse(event.data)
+        console.log('work message', message);
+
+        if (message.type === "updateClients") {
+          loadClients();
+        }
+      }
+
+      const savedClient: Client = data.savedClient;
+      setClients(current => current.some(client => client.id === savedClient.id)
+        ? current : [...current, savedClient]);
 
       setName("");
       setCompany("");
@@ -298,13 +321,13 @@ function App() {
         <div className="workspace-selector">
           <div className="workspace-icon">N</div>
           <div>
-            <strong>Nexus workspace</strong>
-            <small>Personal workspace</small>
+            <strong>Пространство Nexus</strong>
+            <small>Личное пространство</small>
           </div>
 
         </div>
 
-        <nav className="sidebar-nav" aria-label="Workspace">
+        <nav className="sidebar-nav" aria-label="Рабочее пространство">
           {pages.map(page => (
             <button type="button" key={page} className={`sidebar-link ${page === currentPage ? "active" : ""}`}
               aria-current={page === currentPage ? "page" : undefined} onClick={() => setCurrentPage(page)}>
@@ -318,7 +341,7 @@ function App() {
 
           <div className="profile-info">
             <strong>{user?.username}</strong>
-            <small>Workspace admin</small>
+            <small>Администратор</small>
           </div>
 
 
@@ -338,12 +361,12 @@ function App() {
             {pages.map(page => <option key={page} value={page}>{pageNames[page]}</option>)}
           </select>
           <div className="breadcrumb">
-          {currentPage === "team" ? <button className="team-workspace-link" onClick={() => setCurrentPage("dashboard")}>Workspace</button> : "Workspace"} <span>/</span> {pageNames[currentPage]}
+            {currentPage === "team" ? <button className="team-workspace-link" onClick={() => setCurrentPage("dashboard")}>Рабочее пространство</button> : "Рабочее пространство"} <span>/</span> {pageNames[currentPage]}
           </div>
 
           <div className="header-actions">
             <ThemeToggle theme={theme} onToggle={toggleTheme} />
-            <button className="notification-button" aria-label="Notifications"><DashboardIcon name="bell" /></button>
+            <button className="notification-button" aria-label="Уведомления"><DashboardIcon name="bell" /></button>
 
             <div className="header-user">
               <div className="header-avatar">{user?.username.charAt(0).toUpperCase()}</div>
@@ -355,6 +378,7 @@ function App() {
               onClick={() => {
                 setIsLoggedIn(false);
                 setUser(null);
+                setMetricStates({});
                 setClients([]);
                 setProjects([]);
                 localStorage.removeItem("token");
@@ -362,7 +386,7 @@ function App() {
                 localStorage.removeItem("username");
               }}
             >
-              Logout
+              Выйти
             </button>
           </div>
 
@@ -371,229 +395,200 @@ function App() {
 
         {/* CONTENT */}
         <div key={currentPage} className="page-transition">
-        {currentPage === "team" ? (
-          <TeamMembers />
-        ) : currentPage === "projects" ? (
-          <Projects />
-        ) : currentPage === "tasks" ? (
-          <Tasks />
-        ) : currentPage === "finance" ? (
-          <Finance />
-        ) : currentPage === "storage" ? (
-          <StoragePage />
-        ) : currentPage === "settings" ? (
-          <Settings theme={theme} onThemeChange={setTheme} />
-        ) : currentPage === "clients" || currentPage === "dashboard" ? (
-          <section className="dashboard-content">
+          {currentPage === "team" ? (
+            <TeamMembers />
+          ) : currentPage === "projects" ? (
+            <Projects />
+          ) : currentPage === "tasks" ? (
+            <Tasks />
+          ) : currentPage === "finance" ? (
+            <Finance />
+          ) : currentPage === "storage" ? (
+            <StoragePage />
+          ) : currentPage === "settings" ? (
+            <Settings theme={theme} onThemeChange={setTheme} />
+          ) : currentPage === "clients" || currentPage === "dashboard" ? (
+            <section className="dashboard-content">
 
-            {currentPage === "dashboard" ? (
-              <>
-                <div className="workspace-hero">
-                  <div className="hero-copy">
-                    <h1>Здравствуйте,<br />{user.username}</h1>
-                    <div className="hero-actions">
-                      <button type="button" onClick={() => setIsOpen(true)}><DashboardIcon name="plus" />Add client</button>
-                      <button type="button" onClick={() => setIsTeamOpen(true)}><DashboardIcon name="team" />Create Team</button>
+              {currentPage === "dashboard" ? (
+                <>
+                  <div className="workspace-hero">
+                    <div className="hero-copy">
+                      <h1>Здравствуйте,<br />{user.username}</h1>
+                      <div className="hero-actions">
+                        <button type="button" onClick={() => setIsOpen(true)}><DashboardIcon name="plus" />Добавить клиента</button>
+                        <button type="button" onClick={() => setIsTeamOpen(true)}><DashboardIcon name="team" />Создать команду</button>
+                      </div>
                     </div>
+                    <NorthstarScene route />
                   </div>
-                  <NorthstarScene route />
-                </div>
-                {isTeamOpen && <CreateTeamDialog onClose={() => setIsTeamOpen(false)} />}
-                <div className="workspace-metrics">
-                  {metrics.map(({ page, label, value, detail }) => (
-                    <button className="workspace-metric" key={page} onClick={() => setCurrentPage(page)}>
-                      <span className="metric-name"><DashboardIcon name={page} />{label}</span>
-                      <strong>{value}</strong><small>{detail}</small>
-                    </button>
-                  ))}
-                </div>
-                <div className="workspace-shortcuts">
-                  <button onClick={() => setCurrentPage("settings")}><DashboardIcon name="settings" />Настройки<DashboardIcon name="arrow" /></button>
-                  <button onClick={() => setCurrentPage("finance")}><DashboardIcon name="finance" />Финансы<DashboardIcon name="arrow" /></button>
-                </div>
-              </>
-            ) : (
-              <div className="dashboard-welcome">
-                <div><span className="welcome-label">CLIENT MANAGEMENT</span><h1>Clients</h1><p>Manage your client relationships.</p></div>
-                <button className="add-client-button" onClick={() => setIsOpen(true)}><span>+</span>Add client</button>
-              </div>
-            )}
-
-            {/* MAIN GRID */}
-            {currentPage === "clients" && <div className="dashboard-grid clients-only-grid">
-
-              {/* CLIENTS */}
-              <div className="dashboard-panel clients-panel">
-
-                <div className="panel-header">
-
-                  <div>
-                    <h2>My clients</h2>
-                    <p>Manage your client relationships.</p>
+                  {isTeamOpen && <CreateTeamDialog onClose={() => setIsTeamOpen(false)} />}
+                  <div className="workspace-metrics">
+                    {metrics.map(({ page, label, value, detail }) => (
+                      <button className="workspace-metric" key={page} onClick={() => setCurrentPage(page)}>
+                        <span className="metric-name"><DashboardIcon name={page} />{label}</span>
+                        <strong>{metricStates[page] === "ready" ? value : "—"}</strong>
+                        <small>{metricStates[page] === "ready" ? detail : metricStates[page] === "error" ? "Не удалось загрузить" : "Загрузка…"}</small>
+                      </button>
+                    ))}
                   </div>
-
-                  <button
-                    className="view-all-button"
-                    onClick={() => setIsOpen(true)}
-                  >
-                    + Add client
-                  </button>
-
-                </div>
-
-
-                {clients.length === 0 ? (
-
-                  <div className="clients-empty">
-
-                    <div className="empty-icon">♧</div>
-
-                    <h3>No clients yet</h3>
-
-                    <p>
-                      Your client list is empty.
-                      Add your first client to get started.
-                    </p>
-
-                    <button onClick={() => setIsOpen(true)}>
-                      + Add your first client
-                    </button>
-
+                  <div className="workspace-shortcuts">
+                    <button onClick={() => setCurrentPage("settings")}><DashboardIcon name="settings" />Настройки<DashboardIcon name="arrow" /></button>
+                    <button onClick={() => setCurrentPage("finance")}><DashboardIcon name="finance" />Финансы<DashboardIcon name="arrow" /></button>
                   </div>
+                </>
+              ) : (
+                <header className="list-heading">
+                  <h1>Клиенты</h1>
+                  <button className="add-client-button" onClick={() => setIsOpen(true)}><span>+</span>Добавить клиента</button>
+                </header>
+              )}
 
-                ) : (
+              {/* MAIN GRID */}
+              {currentPage === "clients" && <div className="dashboard-grid clients-only-grid">
 
-                  <div className="clients-table-wrapper">
+                {/* CLIENTS */}
+                <div className="dashboard-panel clients-panel list-panel">
 
-                    <table className="clients-table">
+                  {clients.length === 0 ? (
 
-                      <thead>
-                        <tr>
-                          <th>Client</th>
-                          <th>Company</th>
-                          <th>Email</th>
-                          <th>Action</th>
-                        </tr>
-                      </thead>
+                    <div className="clients-empty">
 
-                      <tbody>
+                      <div className="empty-icon">♧</div>
 
-                        {clients.map((client) => (
-
-                          <tr key={client.id}>
-
-                            <td>
-                              <div className="client-name">
-                                <div className="client-avatar">
-                                  {client.name?.charAt(0).toUpperCase()}
-                                </div>
-
-                                <strong>{client.name}</strong>
-                              </div>
-                            </td>
-
-                            <td>{client.company}</td>
-
-                            <td>{client.email}</td>
-
-                            <td>
-                              <button
-                                className="delete-button"
-                                onClick={() => deleteClient(client.id)}
-                              >
-                                Delete
-                              </button>
-                              <button onClick={() => changeClientData(client.id)}>
-                                Edit
-                              </button>
+                      <h3>Клиентов пока нет</h3>
 
 
-                              {isEditOpen && (
-                                <div className="modal-overlay">
-                                  <div className="client-modal">
 
-                                    <div className="modal-header">
-                                      <h2>Edit client</h2>
+                    </div>
 
-                                      <button
-                                        type="button"
-                                        onClick={() => setIsEditOpen(false)}
-                                      >
-                                        ×
-                                      </button>
-                                    </div>
+                  ) : (
 
-                                    <form
-                                      onSubmit={(e) => {
-                                        e.preventDefault();
+                    <div className="clients-table-wrapper">
 
-                                        if (editingClientId !== null) {
-                                          updateClient(editingClientId);
-                                        }
-                                      }}
-                                    >
-                                      <label>Name</label>
-                                      <input
-                                        value={name}
-                                        onChange={(e) => setName(e.target.value)}
-                                        required
-                                      />
+                      <table className="clients-table">
 
-                                      <label>Company</label>
-                                      <input
-                                        value={company}
-                                        onChange={(e) => setCompany(e.target.value)}
-                                        required
-                                      />
-
-                                      <label>Email</label>
-                                      <input
-                                        type="email"
-                                        value={email}
-                                        onChange={(e) => setEmail(e.target.value)}
-                                        required
-                                      />
-
-                                      <button type="submit" className="modal-submit">
-                                        Обновить
-                                      </button>
-
-                                      <button
-                                        type="button"
-                                        onClick={() => setIsEditOpen(false)}
-                                      >
-                                        Отмена
-                                      </button>
-                                    </form>
-
-                                  </div>
-                                </div>
-                              )}
-                            </td>
-
+                        <thead>
+                          <tr>
+                            <th>Клиент</th>
+                            <th>Компания</th>
+                            <th>Почта</th>
+                            <th>Действия</th>
                           </tr>
+                        </thead>
 
-                        ))}
+                        <tbody>
 
-                      </tbody>
+                          {clients.map((client) => (
 
-                    </table>
+                            <tr key={client.id}>
 
-                  </div>
+                              <td>
+                                <div className="client-name">
+                                  <div className="client-avatar">
+                                    {client.name?.charAt(0).toUpperCase()}
+                                  </div>
 
-                )}
+                                  <strong>{client.name}</strong>
+                                </div>
+                              </td>
 
-              </div>
+                              <td>{client.company}</td>
+
+                              <td>{client.email}</td>
+
+                              <td>
+                                <div className="row-actions">
+                                  <button onClick={() => changeClientData(client.id)}>Изменить</button>
+                                  <button className="danger-action" onClick={() => deleteClient(client.id)}>Удалить</button>
+                                </div>
+                              </td>
+
+                            </tr>
+
+                          ))}
+
+                        </tbody>
+
+                      </table>
+
+                    </div>
+
+                  )}
+
+                </div>
 
 
-            </div>}
+              </div>}
 
-          </section>
-        ) : null}
+            </section>
+          ) : null}
         </div>
 
       </main>
 
+
+      {isEditOpen && (
+        <div className="modal-overlay">
+          <div className="client-modal">
+
+            <div className="modal-header">
+              <h2>Редактировать клиента</h2>
+
+              <button
+                type="button"
+                onClick={() => setIsEditOpen(false)}
+              >
+                ×
+              </button>
+            </div>
+
+            <form
+              onSubmit={(e) => {
+                e.preventDefault();
+
+                if (editingClientId !== null) {
+                  updateClient(editingClientId);
+                }
+              }}
+            >
+              <label>Имя</label>
+              <input
+                value={name}
+                onChange={(e) => setName(e.target.value)}
+                required
+              />
+
+              <label>Компания</label>
+              <input
+                value={company}
+                onChange={(e) => setCompany(e.target.value)}
+                required
+              />
+
+              <label>Почта</label>
+              <input
+                type="email"
+                value={email}
+                onChange={(e) => setEmail(e.target.value)}
+                required
+              />
+
+              <button type="submit" className="modal-submit">
+                Обновить
+              </button>
+
+              <button
+                type="button"
+                onClick={() => setIsEditOpen(false)}
+              >
+                Отмена
+              </button>
+            </form>
+
+          </div>
+        </div>
+      )}
 
       {/* ADD CLIENT MODAL */}
       {isOpen && (
@@ -611,8 +606,7 @@ function App() {
             <div className="modal-header">
 
               <div>
-                <h2>Add new client</h2>
-                <p>Enter the details of your new client.</p>
+                <h2>Новый клиент</h2>
               </div>
 
               <button
@@ -627,7 +621,7 @@ function App() {
 
             <form onSubmit={addClient}>
 
-              <label>Client name</label>
+              <label>Имя клиента</label>
 
               <input
                 type="text"
@@ -638,18 +632,18 @@ function App() {
               />
 
 
-              <label>Company</label>
+              <label>Компания</label>
 
               <input
                 type="text"
-                placeholder="Company name"
+                placeholder="Название компании"
                 value={company}
                 onChange={(e) => setCompany(e.target.value)}
                 required
               />
 
 
-              <label>Email address</label>
+              <label>Электронная почта</label>
 
               <input
                 type="email"
@@ -661,7 +655,7 @@ function App() {
 
 
               <button className="modal-submit" type="submit">
-                Add client
+                Добавить клиента
               </button>
 
             </form>

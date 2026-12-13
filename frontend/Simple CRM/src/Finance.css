@@ -56,8 +56,8 @@
 .finance-table tbody tr:last-child td { border-bottom: 0; }
 .finance-client { display: inline-flex; align-items: center; gap: 8px; color: #263248; font-weight: 550; }
 .finance-client b { display: grid; width: 26px; height: 26px; place-items: center; color: #5367e8; background: #eef0ff; border-radius: 8px; font-size: 9px; }
-.invoice-number { color: #5367e8 !important; font-weight: 600; }
-.money-cell { color: #263248 !important; font-weight: 650; }
+.invoice-number { font-weight: 600; }
+.money-cell { font-weight: 650; }
 .finance-status { display: inline-flex; align-items: center; gap: 5px; padding: 5px 8px; border-radius: 20px; font-size: 9px; font-weight: 650; }
 .finance-status i { width: 5px; height: 5px; background: currentColor; border-radius: 50%; }
 .finance-status.paid { color: #21865f; background: #e8f7ef; }.finance-status.pending,.finance-status.partial { color: #a76e17; background: #fff4df; }.finance-status.overdue { color: #c44f58; background: #fff0ef; }.finance-status.draft { color: #6e6cb4; background: #f1efff; }
@@ -67,3 +67,10 @@
 @media(max-width:1050px) { .finance-inline-form { grid-template-columns: repeat(3,minmax(90px,1fr)); } }
 @media(max-width:640px) { .finance-page { padding: 22px 15px 32px; }.finance-heading { align-items: flex-start; flex-direction: column; }.finance-heading h1 { font-size: 24px; }.finance-nav a { padding: 9px 11px; }.finance-metrics { gap: 9px; }.finance-metric { padding: 14px; }.finance-metric > strong { font-size: 20px; }.finance-chart-card { padding: 16px 13px 12px; }.chart-legend { gap: 9px; }.finance-lower-grid { gap: 12px; } }
 @media(max-width:640px) { .finance-table-card > .table-heading { align-items: flex-start; flex-direction: column; }.finance-table-actions { width: 100%; justify-content: space-between; }.finance-inline-form { grid-template-columns: repeat(2,minmax(0,1fr)); padding: 12px; }.finance-inline-form > button { grid-column: 1/-1; } }
+
+html[data-theme] .finance-table td.money-cell {
+  color: var(--theme-text); font-size: 13px; font-variant-numeric: tabular-nums;
+}
+html[data-theme] .finance-table td.invoice-number { color: var(--accent-ink); font-size: 12px; }
+html[data-theme] .finance-page :is(.chart-legend,.chart-scale,.chart-month small) { color: var(--theme-text-secondary); font-size: 12px; }
+html[data-theme] .finance-page .chart-guides i { border-color: var(--theme-border); background: none; opacity: .55; }

@@ -18,12 +18,13 @@ function Avatar({ name }: { name: string }) {
 
 export default function TeamMembers() {
   const dialog = useRef<HTMLDialogElement>(null);
+  const [expandedName, setExpandedName] = useState<number | null>(null);
   const [query, setQuery] = useState("");
   const { users, failed } = useUserList("/users");
   const { users: members, setUsers: setMembers, failed: loadFailed } = useUserList(membersPath);
   const [pending, setPending] = useState<number[]>([]);
   const [addError, setAddError] = useState("");
-   const [invitationText, setInvitationText] = useState('');
+  const [drafts, setDrafts] = useState<Record<number, string>>({});
   const [invitations, setInvitations] = useState<{ senderId: number; content: string }[]>([]);
   const [notice, setNotice] = useState<{ content: string } | null>(null);
 const socket = useRef<WebSocket | null>(null);
@@ -48,7 +49,7 @@ useEffect(() => {
           console.log('work message', message);
           if (typeof message.senderId === 'number' && typeof message.content === 'string') {
             setInvitations(current => [...current, message]);
-            setNotice({ content: message.content || 'Invitation to join the team' });
+            setNotice({ content: message.content || 'Приглашение в команду' });
           }
         } catch {
           console.error('Invalid invitation message');
@@ -98,13 +99,14 @@ useEffect(() => {
         return [...current, member];
       });
     } catch {
-      setAddError("Couldn’t add member. Try again.");
+      setAddError("Не удалось добавить участника. Попробуйте ещё раз.");
     } finally {
       setPending(current => current.filter(value => value !== id));
     }
   }
 
   function openDialog() {
+    setExpandedName(null);
     setQuery("");
     setAddError("");
     dialog.current?.showModal();
@@ -116,9 +118,9 @@ useEffect(() => {
     user.id !== ownerId && user.username.toLowerCase().includes(search)
   );
 
-  let teamStatus = "Loading team members…";
-  if (loadFailed) teamStatus = "Couldn’t load team members.";
-  if (members) teamStatus = `${members.length} members`;
+  let teamStatus = "Загрузка команды…";
+  if (loadFailed) teamStatus = "Не удалось загрузить команду.";
+  if (members) teamStatus = `Участников: ${members.length}`;
 
   return (
     <section className="member-page">
@@ -127,24 +129,24 @@ useEffect(() => {
       </div>
       <header className="member-heading">
         <div>
-          <h1>Team Members</h1>
+          <h1>Команда</h1>
           <p aria-live="polite">{teamStatus}</p>
         </div>
         <button type="button" className="add-client-button" disabled={!members} onClick={openDialog}>
-          + Add member
+          + Добавить участника
         </button>
       </header>
 
       {invitations.length > 0 && (
-        <section aria-label="Invitations" aria-live="polite">
-          <h2>Invitations</h2>
+        <section aria-label="Приглашения" aria-live="polite">
+          <h2>Приглашения</h2>
           <ul className="member-panel">
             {invitations.map((invitation, index) => (
               <li className="member-row" key={index}>
                 <strong className="member-name">
-                  {users?.find(user => user.id === invitation.senderId)?.username ?? `User #${invitation.senderId}`}
+                  {users?.find(user => user.id === invitation.senderId)?.username ?? `Пользователь №${invitation.senderId}`}
                 </strong>
-                <span>{invitation.content || 'Invitation to join the team'}</span>
+                <span>{invitation.content || 'Приглашение в команду'}</span>
               </li>
             ))}
           </ul>
@@ -155,20 +157,20 @@ useEffect(() => {
         {members?.map(({ id, username, role }) => (
           <li key={id} className="member-row">
             <Avatar name={username} />
-            <strong className="member-name">{username}</strong>
-            {role === "Owner" && <small>You</small>}
-            <span className="member-role">{role}</span>
+            <strong className="member-name" title={username}>{username}</strong>
+            {role === "Owner" && <small>Вы</small>}
+            <span className="member-role">{role === "Owner" ? "Владелец" : "Участник"}</span>
           </li>
         ))}
       </ul>
 
       <dialog ref={dialog} className="member-dialog" aria-labelledby="add-member-title">
         <div className="member-heading">
-          <h2 id="add-member-title">Add member</h2>
+          <h2 id="add-member-title">Добавить участника</h2>
           <button
             type="button"
             className="member-close"
-            aria-label="Close"
+            aria-label="Закрыть"
             onClick={() => dialog.current?.close()}
           >
             ×
@@ -177,47 +179,59 @@ useEffect(() => {
         <input
           type="search"
           autoFocus
-          aria-label="Search by username"
-          placeholder="Search by username"
+          aria-label="Поиск по имени"
+          placeholder="Поиск по имени"
           value={query}
           onChange={event => setQuery(event.target.value)}
         />
 
         {addError && <p role="alert">{addError}</p>}
-        {failed && <p role="alert">Couldn’t load users.</p>}
-        {!failed && !matches && <p role="status">Loading users…</p>}
-        {!failed && matches?.length === 0 && <p role="status">No users found.</p>}
+        {failed && <p role="alert">Не удалось загрузить пользователей.</p>}
+        {!failed && !matches && <p role="status">Загрузка пользователей…</p>}
+        {!failed && matches?.length === 0 && <p role="status">Пользователи не найдены.</p>}
 
         {!failed && matches && matches.length > 0 && (
           <ul className="member-results">
             {matches.map(({ id, username }) => {
               const isAdded = members?.some(member => member.id === id);
               const isPending = pending.includes(id);
-              let label = "Add";
-              if (isAdded) label = "Added";
-              else if (isPending) label = "Adding…";
+              let label = "Добавить";
+              if (isAdded) label = "Добавлен";
+              else if (isPending) label = "Добавление…";
 
               return (
                 <li key={id} className="member-row">
                   <Avatar name={username} />
-                  <strong className="member-name">{username}</strong>
+                  <button
+                    className="member-name"
+                    type="button"
+                    title={username}
+                    aria-expanded={expandedName === id}
+                    onClick={() => setExpandedName(current => current === id ? null : id)}
+                  >
+                    {username}
+                  </button>
                   <button
                     type="button"
                     className="member-add"
                     disabled={isAdded || isPending}
                     onClick={() => {
                       addMember(id);
-                      sendMemberInvitation(id,invitationText);
+                      sendMemberInvitation(id, drafts[id] ?? "");
                     }}
                   >
                     {label}
                   </button>
                   <input
-        type="text"
-        placeholder="Invitation:"
-        value={invitationText}
-        onChange={(e) => setInvitationText(e.target.value)}
-      />
+                    type="text"
+                    placeholder="Текст приглашения"
+                    aria-label={`Приглашение для ${username}`}
+                    value={drafts[id] ?? ""}
+                    onChange={event => {
+                      const text = event.target.value;
+                      setDrafts(current => ({ ...current, [id]: text }));
+                    }}
+                  />
 
                 </li>
               );

@@ -12,23 +12,22 @@ export function useUserList(path: string) {
   const [failed, setFailed] = useState(false);
 
   useEffect(() => {
-    const controller = new AbortController();
+    let active = true;
     async function load() {
       try {
         const response = await fetch(`${API_URL}${path}`, {
           headers: { Authorization: `Bearer ${localStorage.getItem("token")}` },
-          signal: controller.signal,
         });
         if (!response.ok) throw new Error("User request failed");
         const list: WorkspaceUser[] = await response.json();
-        if (!controller.signal.aborted) setUsers(list);
+        if (active) setUsers(list);
       } catch {
-        if (!controller.signal.aborted) setFailed(true);
+        if (active) setFailed(true);
       }
     }
 
     void load();
-    return () => controller.abort();
+    return () => { active = false; };
   }, [path]);
 
   return { users, setUsers, failed };

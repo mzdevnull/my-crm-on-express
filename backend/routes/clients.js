@@ -13,8 +13,7 @@ router.post('/clients', authMiddleware, async function (req, res) {
             const newClient = clientRepository.create({
                 name,
                 company,
-                email,
-                userId: req.user.id
+                email
             });
             const savedClient = await clientRepository.save(newClient);
             res.json({ savedClient });
@@ -32,7 +31,7 @@ router.delete('/clients/:id', authMiddleware, async function (req, res) {
 
             const clientRepository = myDataSource.getRepository(Client);
             const deletedClient = await clientRepository.findOne({
-                where: { id: Number(req.params.id), userId: req.user.id }
+                where: { id: Number(req.params.id) }
             });
             if (!deletedClient) {
                 return res.status(404).json({
@@ -58,7 +57,7 @@ router.patch('/clients/:id', authMiddleware, async (req, res) => {
             const clientRepo = myDataSource.getRepository(Client);
 
             const client = await clientRepo.findOne({
-                where: { id: Number(req.params.id), userId: req.user.id }
+                where: { id: Number(req.params.id) }
             });
 
             if (!client) {
@@ -80,9 +79,7 @@ router.patch('/clients/:id', authMiddleware, async (req, res) => {
 
 router.get('/clients', authMiddleware, async (req, res) => {
         try {
-            const clients = await myDataSource.getRepository(Client).find({
-                where: { userId: req.user.id }
-            });
+            const clients = await myDataSource.getRepository(Client).find();
             res.json(clients);
         } catch (error) {
             console.error(error);

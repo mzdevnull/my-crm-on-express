@@ -2,6 +2,12 @@ import { API_URL } from './api';
 import { useEffect, useState } from "react";
 import "./Tasks.css";
 
+const labels: Record<string, string> = {
+  "To do": "К выполнению",
+  "In progress": "В работе",
+  "Completed": "Завершено",
+};
+
 interface Task {
   id: number;
   title: string;
@@ -207,11 +213,9 @@ function Tasks() {
 
   return (
     <section className="tasks-page">
-      <header className="tasks-heading">
+      <header className="list-heading">
         <div>
-          <span className="tasks-eyebrow">WORKSPACE</span>
-          <h1>Tasks</h1>
-          <p>Create tasks and keep track of their progress.</p>
+          <h1>Задачи</h1>
         </div>
 
         <button
@@ -219,7 +223,7 @@ function Tasks() {
           type="button"
           onClick={() => setIsAddOpen(true)}
         >
-          <span>＋</span> New task
+          <span>＋</span> Новая задача
         </button>
       </header>
 
@@ -227,7 +231,7 @@ function Tasks() {
         <article>
           <span className="tasks-summary-icon purple">↗</span>
           <div>
-            <small>In progress</small>
+            <small>В работе</small>
             <strong>{inProgressCount}</strong>
           </div>
         </article>
@@ -235,7 +239,7 @@ function Tasks() {
         <article>
           <span className="tasks-summary-icon amber">◷</span>
           <div>
-            <small>To do</small>
+            <small>К выполнению</small>
             <strong>{toDoCount}</strong>
           </div>
         </article>
@@ -243,31 +247,26 @@ function Tasks() {
         <article>
           <span className="tasks-summary-icon green">✓</span>
           <div>
-            <small>Completed</small>
+            <small>Завершено</small>
             <strong>{completedCount}</strong>
           </div>
         </article>
       </div>
 
-      <div className="tasks-panel">
+      <div className="tasks-panel list-panel">
         <div className="tasks-panel-heading">
-          <div>
-            <h2>
-              All tasks <span className="tasks-total-count">{tasks.length}</span>
-            </h2>
-            <p>Manage task details and status.</p>
-          </div>
+          <span>Всего задач: {tasks.length}</span>
 
           <select
             className="tasks-filter-button"
             value={statusFilter}
             onChange={(event) => setStatusFilter(event.target.value)}
-            aria-label="Filter tasks by status"
+            aria-label="Фильтр задач по статусу"
           >
-            <option>All tasks</option>
-            <option>To do</option>
-            <option>In progress</option>
-            <option>Completed</option>
+            <option value="All tasks">Все задачи</option>
+            <option value="To do">К выполнению</option>
+            <option value="In progress">В работе</option>
+            <option value="Completed">Завершено</option>
           </select>
         </div>
 
@@ -275,10 +274,10 @@ function Tasks() {
           <table className="tasks-table">
             <thead>
               <tr>
-                <th>Task</th>
-                <th>Status</th>
-                <th>Due date</th>
-                <th>Actions</th>
+                <th>Задача</th>
+                <th>Статус</th>
+                <th>Срок</th>
+                <th>Действия</th>
               </tr>
             </thead>
 
@@ -293,7 +292,7 @@ function Tasks() {
                           task.status === "Completed" ? "checked" : ""
                         }`}
                         onClick={() => toggleTaskCompletion(task)}
-                        aria-label={task.status === "Completed" ? "Mark task as not completed" : "Mark task as completed"}
+                        aria-label={task.status === "Completed" ? "Вернуть задачу в работу" : "Завершить задачу"}
                         aria-pressed={task.status === "Completed"}
                       >
                         {task.status === "Completed" ? "✓" : ""}
@@ -317,25 +316,26 @@ function Tasks() {
                         .replace(" ", "-")}`}
                     >
                       <i />
-                      {task.status}
+                      {labels[task.status] ?? task.status}
                     </span>
                   </td>
 
                   <td className="task-due-date">{task.due || "—"}</td>
 
                   <td>
-                    <div className="task-row-actions">
+                    <div className="row-actions">
                       <button
                         type="button"
                         onClick={() => changeTaskData(task.id)}
                       >
-                        Edit
+                        Изменить
                       </button>
                       <button
                         type="button"
+                        className="danger-action"
                         onClick={() => deleteTask(task.id)}
                       >
-                        Delete
+                        Удалить
                       </button>
                     </div>
                   </td>
@@ -349,20 +349,20 @@ function Tasks() {
               <span className="tasks-empty-icon">✓</span>
               <strong>
                 {statusFilter === "All tasks"
-                  ? "No tasks yet"
-                  : `No ${statusFilter.toLowerCase()} tasks`}
+                  ? "Задач пока нет"
+                  : "Нет задач с таким статусом"}
               </strong>
               <p>
                 {statusFilter === "All tasks"
-                  ? "Create a task to start tracking work."
-                  : "Try another status filter."}
+                  ? "Создайте первую задачу."
+                  : "Выберите другой статус."}
               </p>
               {statusFilter === "All tasks" && (
                 <button
                   type="button"
                   onClick={() => setIsAddOpen(true)}
                 >
-                  Create your first task
+                  Создать первую задачу
                 </button>
               )}
             </div>
@@ -384,15 +384,13 @@ function Tasks() {
           >
             <header className="tasks-modal-header">
               <div>
-                <span className="tasks-eyebrow">TASK MANAGEMENT</span>
-                <h2 id="add-task-title">New task</h2>
-                <p>Create a task for your workspace.</p>
+                <h2 id="add-task-title">Новая задача</h2>
               </div>
 
               <button
                 type="button"
                 className="tasks-modal-close"
-                aria-label="Close"
+                aria-label="Закрыть"
                 onClick={() => setIsAddOpen(false)}
               >
                 ×
@@ -400,26 +398,26 @@ function Tasks() {
             </header>
 
             <form onSubmit={addTask}>
-              <label htmlFor="new-task-title">Task name</label>
+              <label htmlFor="new-task-title">Название задачи</label>
               <input
                 id="new-task-title"
                 value={title}
                 onChange={(event) => setTitle(event.target.value)}
-                placeholder="Prepare project brief"
+                placeholder="Подготовить описание проекта"
                 required
               />
 
-              <label htmlFor="new-task-description">Description</label>
+              <label htmlFor="new-task-description">Описание</label>
               <textarea
                 id="new-task-description"
                 rows={3}
                 value={description}
                 onChange={(event) => setDescription(event.target.value)}
-                placeholder="Add a short description"
+                placeholder="Краткое описание"
               />
 
               <div className="tasks-client-picker">
-                <label htmlFor="task-clients">Client</label>
+                <label htmlFor="task-clients">Клиент</label>
                 <div className="tasks-client-select-wrap">
                   <span aria-hidden="true">♧</span>
                   <select
@@ -427,7 +425,7 @@ function Tasks() {
                     value={selectedClientId}
                     onChange={(event) => setSelectedClientId(event.target.value)}
                   >
-                    <option value="">Choose a client</option>
+                    <option value="">Выберите клиента</option>
                     {clientsList.map((client) => (
                       <option key={client.id} value={client.id}>{client.name}</option>
                     ))}
@@ -438,7 +436,7 @@ function Tasks() {
                     <span className="tasks-client-avatar" aria-hidden="true">
                       {clientsList.find((item) => String(item.id) === selectedClientId)?.name.charAt(0).toUpperCase()}
                     </span>
-                    <span><small>CLIENT ATTACHED</small><strong>{clientsList.find((item) => String(item.id) === selectedClientId)?.name}</strong></span>
+                    <span><small>Клиент задачи</small><strong>{clientsList.find((item) => String(item.id) === selectedClientId)?.name}</strong></span>
                     <span className="tasks-client-check" aria-hidden="true">✓</span>
                   </div>
                 )}
@@ -446,7 +444,7 @@ function Tasks() {
 
               <div className="tasks-form-grid">
                 <div>
-                  <label htmlFor="new-task-status">Status</label>
+                  <label htmlFor="new-task-status">Статус</label>
                   <select
                     id="new-task-status"
                     value={status}
@@ -454,14 +452,14 @@ function Tasks() {
                       setStatus(event.target.value as Task["status"])
                     }
                   >
-                    <option>To do</option>
-                    <option>In progress</option>
-                    <option>Completed</option>
+                    <option value="To do">К выполнению</option>
+                    <option value="In progress">В работе</option>
+                    <option value="Completed">Завершено</option>
                   </select>
                 </div>
 
                 <div>
-                  <label htmlFor="new-task-due">Due date</label>
+                  <label htmlFor="new-task-due">Срок</label>
                   <input
                     id="new-task-due"
                     type="date"
@@ -477,10 +475,10 @@ function Tasks() {
                   className="tasks-cancel-button"
                   onClick={() => setIsAddOpen(false)}
                 >
-                  Cancel
+                  Отмена
                 </button>
                 <button type="submit" className="tasks-save-button">
-                  Create task
+                  Создать задачу
                 </button>
               </footer>
             </form>
@@ -502,15 +500,13 @@ function Tasks() {
           >
             <header className="tasks-modal-header">
               <div>
-                <span className="tasks-eyebrow">TASK MANAGEMENT</span>
-                <h2 id="edit-task-title">Edit task</h2>
-                <p>Keep task information up to date.</p>
+                <h2 id="edit-task-title">Редактировать задачу</h2>
               </div>
 
               <button
                 type="button"
                 className="tasks-modal-close"
-                aria-label="Close"
+                aria-label="Закрыть"
                 onClick={() => setIsEditOpen(false)}
               >
                 ×
@@ -518,7 +514,7 @@ function Tasks() {
             </header>
 
             <form onSubmit={updateTask}>
-              <label htmlFor="edit-task-title-input">Task name</label>
+              <label htmlFor="edit-task-title-input">Название задачи</label>
               <input
                 id="edit-task-title-input"
                 value={title}
@@ -526,7 +522,7 @@ function Tasks() {
                 required
               />
 
-              <label htmlFor="edit-task-description">Description</label>
+              <label htmlFor="edit-task-description">Описание</label>
               <textarea
                 id="edit-task-description"
                 rows={3}
@@ -536,7 +532,7 @@ function Tasks() {
 
               <div className="tasks-form-grid">
                 <div>
-                  <label htmlFor="edit-task-status">Status</label>
+                  <label htmlFor="edit-task-status">Статус</label>
                   <select
                     id="edit-task-status"
                     value={status}
@@ -544,14 +540,14 @@ function Tasks() {
                       setStatus(event.target.value as Task["status"])
                     }
                   >
-                    <option>To do</option>
-                    <option>In progress</option>
-                    <option>Completed</option>
+                    <option value="To do">К выполнению</option>
+                    <option value="In progress">В работе</option>
+                    <option value="Completed">Завершено</option>
                   </select>
                 </div>
 
                 <div>
-                  <label htmlFor="edit-task-due">Due date</label>
+                  <label htmlFor="edit-task-due">Срок</label>
                   <input
                     id="edit-task-due"
                     type="date"
@@ -567,10 +563,10 @@ function Tasks() {
                   className="tasks-cancel-button"
                   onClick={() => setIsEditOpen(false)}
                 >
-                  Cancel
+                  Отмена
                 </button>
                 <button type="submit" className="tasks-save-button">
-                  Save changes
+                  Сохранить изменения
                 </button>
               </footer>
             </form>
