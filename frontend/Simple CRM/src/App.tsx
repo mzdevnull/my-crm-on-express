@@ -97,6 +97,16 @@ function App() {
   const [email, setEmail] = useState("");
   const [editingClientId, setEditingClientId] = useState<number | null>(null);
   const [isEditOpen, setIsEditOpen] = useState(false);
+
+  const clientSocket = useRef<WebSocket | null>(null);
+  const [notice, setNotice] = useState<{ content: string } | null>(null);
+
+  useEffect(() => {
+    if (!notice) return;
+    const timer = window.setTimeout(() => setNotice(null), 5000);
+    return () => window.clearTimeout(timer);
+  }, [notice]);
+
   useLayoutEffect(() => {
     document.documentElement.dataset.theme = theme;
     localStorage.setItem("northstar-theme", theme);
@@ -130,9 +140,32 @@ function App() {
     }
   }
   useEffect(() => {
-    void loadClients();
-  }, [isLoggedIn]);
+    if (!isLoggedIn) return;
 
+    const token = localStorage.getItem("token");
+    if (!token) return;
+
+    loadClients();
+
+    const socket = new WebSocket(
+      'ws://localhost:3000?token=' + encodeURIComponent(token)
+    );
+
+    clientSocket.current = socket;
+    socket.onmessage = (event) => {
+      const message = JSON.parse(event.data);
+
+      if (message.type === "AddedClient") {
+        setNotice(message);
+        loadClients();
+      }
+    };
+
+    return () => {
+      clientSocket.current = null;
+      socket.close();
+    };
+  }, [isLoggedIn]);
   function toggleTheme() {
     setTheme((current) => current === "dark" ? "light" : "dark");
   }
@@ -174,11 +207,17 @@ function App() {
     );
   }
 
+  const { username } = user;
+
+  function sendClientNotification(type: "AddedClient") {
+    clientSocket.current?.send(JSON.stringify({ type, username }));
+  }
+
   async function addClient(e: React.FormEvent) {
     e.preventDefault();
     const token = localStorage.getItem('token')
     if (!token) return;
-    const socket = new WebSocket('ws://localhost:3000?token=' + encodeURIComponent(token))
+
 
     try {
       const body = { name, company, email };
@@ -203,21 +242,6 @@ function App() {
         console.error("[ERROR] Server error:", data);
         return;
       }
-      socket.onopen = () => {
-        console.log('work open');
-        socket.send(JSON.stringify({
-          type: "updateClients"
-        }))
-      };
-
-      socket.onmessage = function (event) {
-        const message = JSON.parse(event.data)
-        console.log('work message', message);
-
-        if (message.type === "updateClients") {
-          loadClients();
-        }
-      }
 
       const savedClient: Client = data.savedClient;
       setClients(current => current.some(client => client.id === savedClient.id)
@@ -227,9 +251,7 @@ function App() {
       setCompany("");
       setEmail("");
       setIsOpen(false);
-
-
-
+      sendClientNotification("AddedClient");
     } catch (error) {
       console.error("[FETCH ERROR]", error);
     }
@@ -354,6 +376,9 @@ function App() {
       <main className="dashboard-main">
 
         {/* HEADER */}
+        <div role="status">
+          {notice && <div className="project-toast"><span aria-hidden="true">✓</span>{notice.content}</div>}
+        </div>
         <header className="dashboard-header">
 
           <select className="mobile-page-select" aria-label="Раздел" value={currentPage}
@@ -398,7 +423,7 @@ function App() {
           {currentPage === "team" ? (
             <TeamMembers />
           ) : currentPage === "projects" ? (
-            <Projects />
+            <Projects username={user.username} />
           ) : currentPage === "tasks" ? (
             <Tasks />
           ) : currentPage === "finance" ? (

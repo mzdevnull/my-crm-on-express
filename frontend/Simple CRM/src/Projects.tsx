@@ -1,5 +1,5 @@
 import { API_URL } from './api';
-import { useEffect, useState } from "react";
+import { useEffect, useState,useRef } from "react";
 import "./Projects.css";
 
 const labels: Record<string, string> = {
@@ -28,7 +28,7 @@ interface Client {
   id: string | number;
   name: string;
 }
-function Projects() {
+function Projects({ username }: { username: string }) {
   const [isAddOpen, setIsAddOpen] = useState(false);
   const [isEditOpen, setIsEditOpen] = useState(false);
   const [editingProjectId, setEditingProjectId] = useState<number | null>(null);
@@ -46,24 +46,28 @@ function Projects() {
   const [statusFilter, setStatusFilter] = useState("All statuses");
   const [clientsList, setClientsList] = useState<Client[]>([]);
   const [selectedClientId, setSelectedClientId] = useState<string>('');
-  const [notice, setNotice] = useState<{ content: string } | null>(null);
+  const [notice, setNotice] = useState<{ content: string; username?: string } | null>(null);
+  const socketRef = useRef<WebSocket | null>(null);
+useEffect(() => {
+  const token = localStorage.getItem('token');
+  if (!token) return;
 
-  function sendProjectNotification(type: 'notification' | 'notificationToDelete') {
-    const token = localStorage.getItem('token')
-    if (!token) return;
-    const socket = new WebSocket('ws://localhost:3000?token=' + encodeURIComponent(token))
+  const socket = new WebSocket('ws://localhost:3000?token=' + encodeURIComponent(token));
+  socketRef.current = socket;
 
-    socket.onopen = () => {
-      socket.send(JSON.stringify({ type }));
-    };
-
-    socket.onmessage = (event) => {
-      const message = JSON.parse(event.data);
-      console.log('work message', message);
+  socket.onmessage = (event) => {
+    const message = JSON.parse(event.data);
+    if (message.type === "notification" || message.type === "notificationToDelete") {
       setNotice(message);
-      socket.close();
-    };
+    }
+  };
+
+  return () => socket.close();
+}, []);
+  function sendProjectNotification(type: 'notification' | 'notificationToDelete', username: string) {
+    socketRef.current?.send(JSON.stringify({ type, username }))
   }
+
 
   useEffect(() => {
     if (!notice) return;
@@ -147,7 +151,7 @@ function Projects() {
       setProgress(0);
       setIsAddOpen(false);
       if (loadState === "error") reloadProjects();
-      sendProjectNotification('notification');
+      sendProjectNotification('notification',username);
     } catch (error) {
       console.error("Ошибка запроса:", error);
     }
@@ -169,7 +173,7 @@ function Projects() {
         currentProjects.filter((project) => project.id !== projectId),
       );
       if (selectedProject?.id === projectId) setSelectedProject(null);
-      sendProjectNotification('notificationToDelete');
+      sendProjectNotification('notificationToDelete',username);
     } catch (error) {
       console.error("Ошибка запроса при удалении проекта:", error);
     }
@@ -265,7 +269,7 @@ function Projects() {
   return (
     <section className="projects-page">
       <div role="status">
-        {notice && <div className="project-toast"><span aria-hidden="true">✓</span>{notice.content}</div>}
+        {notice && <div className="project-toast"><span aria-hidden="true">✓</span>{notice.username ? `Проект создан. Автор — ${notice.username}` : notice.content}</div>}
       </div>
       <div className="projects-welcome">
         <div>

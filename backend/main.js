@@ -45,6 +45,14 @@ async function bootstrap() {
     });
     const wss = new WebSocketServer({ server });
     const clients = new Map();
+    function broadcast(payload) {
+        const data = JSON.stringify(payload);
+        wss.clients.forEach((client) => {
+            if (client.readyState === 1) {
+                client.send(data);
+            }
+        });
+    }
     wss.on('connection', (ws, req) => {
         const url = new URL(req.url, 'http://localhost');
         const token = url.searchParams.get('token');
@@ -67,12 +75,25 @@ async function bootstrap() {
             } catch {
                 return;
             }
+
+
             if (message?.type === 'notification') {
-                ws.send(JSON.stringify({ type: 'notification', content: 'Project created!' }));
+                broadcast({ type: 'notification', content: 'Project created!', username: user.username });
+                return;
             }
             if (message?.type === 'notificationToDelete') {
-                ws.send(JSON.stringify({ type: 'notificationToDelete', content: 'Project deleted!' }));
+                broadcast({ type: 'notificationToDelete', content: 'Project deleted!' });
+                return;
             }
+            if (message?.type === 'AddedClient') {
+                broadcast({ type: 'AddedClient', content: 'Client added!' });
+                return;
+            }
+            if (message?.type === 'updateClients') {
+                broadcast({ type: 'updateClients' });
+                return;
+            }
+
 
             if (typeof message?.receiverId !== 'number' && typeof message?.receiverId !== 'string') return;
             const receiverId = Number(message.receiverId);
@@ -81,16 +102,8 @@ async function bootstrap() {
             if (client && client.readyState === 1) {
                 client.send(JSON.stringify({ senderId: user.id, content }));
             }
-            if (message.type === "updateClients") {
-                wss.clients.forEach((client) => {
-                    if (client !== ws && client.readyState === 1) {
-                        client.send(JSON.stringify({
-                            type: "updateClients"
-                        }));
-                    }
-                });
-            }
         });
+
     });
 }
 
