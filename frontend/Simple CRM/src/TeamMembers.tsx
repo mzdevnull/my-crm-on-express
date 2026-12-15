@@ -59,22 +59,7 @@ useEffect(() => {
     return () => socket.current?.close();
 }, []);
     function sendMemberInvitation(id: number,content: string) {
-      const token = localStorage.getItem('token')
-      if (!token) return;
-      const socket = new WebSocket('ws://localhost:3000?token=' + encodeURIComponent(token))
-
-      socket.onopen = () => {
-        console.log('work open');
-        socket.send(JSON.stringify({
-          receiverId: id,
-          content: content
-        }))
-      };
-
-      socket.onmessage = function (event) {
-        const message = JSON.parse(event.data)
-        console.log('work message', message);
-      }
+      socket.current?.send(JSON.stringify({ receiverId: id, content: content}))
       
     }
 

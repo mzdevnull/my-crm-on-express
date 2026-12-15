@@ -66,7 +66,7 @@ router.patch('/tasks/:id', authMiddleware, async (req, res) => {
         try {
             const taskRepository = myDataSource.getRepository(Tasks);
             const task = await taskRepository.findOne({
-                where: { id: Number(req.params.id), userId: req.user.id },
+                where: { id: Number(req.params.id) },
                 relations: { project: true, client: true }
             });
             if (!task) return res.status(404).json({ error: "Task not found" });
@@ -86,7 +86,7 @@ router.patch('/tasks/:id', authMiddleware, async (req, res) => {
                     task.client = null;
                 } else {
                     const client = await myDataSource.getRepository(Client).findOne({
-                        where: { id: Number(clientId), userId: req.user.id }
+                        where: { id: Number(clientId) }
                     });
                     if (!client) return res.status(400).json({ error: "Client not found" });
                     task.client = client;
@@ -97,7 +97,7 @@ router.patch('/tasks/:id', authMiddleware, async (req, res) => {
                     task.project = null;
                 } else {
                     const project = await myDataSource.getRepository(Projects).findOne({
-                        where: { id: Number(projectId), userId: req.user.id }
+                        where: { id: Number(projectId) }
                     });
                     if (!project) return res.status(400).json({ error: "Project not found" });
                     task.project = project;
@@ -106,7 +106,7 @@ router.patch('/tasks/:id', authMiddleware, async (req, res) => {
 
             await taskRepository.save(task);
             const updated = await taskRepository.findOne({
-                where: { id: task.id, userId: req.user.id }, relations: { project: true, client: true }
+                where: { id: task.id }, relations: { project: true, client: true }
             });
             res.json(updated);
         } catch (error) {
@@ -119,7 +119,7 @@ router.delete('/tasks/:id', authMiddleware, async (req, res) => {
         try {
             const taskRepository = myDataSource.getRepository(Tasks);
             const task = await taskRepository.findOne({
-                where: { id: Number(req.params.id), userId: req.user.id }
+                where: { id: Number(req.params.id) }
             });
             if (!task) return res.status(404).json({ error: "Task not found" });
             await taskRepository.remove(task);

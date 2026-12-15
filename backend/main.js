@@ -25,7 +25,6 @@ async function bootstrap() {
     const app = express();
 
     app.use(express.json());
-    app.use(express.static(__dirname));
     app.use(cors({
         origin: 'http://localhost:5173',
         methods: ['GET', 'POST', 'PUT', 'PATCH', 'DELETE'],
@@ -116,7 +115,7 @@ async function bootstrap() {
             const content = message.content;
             const client = clients.get(receiverId);
             if (client && client.readyState === 1) {
-                broadcast(JSON.stringify({ senderId: user.id, content }));
+                 client.send(JSON.stringify({ senderId: user.id, content }));
             }
         });
 

@@ -21,7 +21,7 @@ router.get("/users", authMiddleware, async function (req, res) {
     }
 });
 
-router.get("/users/:id", async function (req, res) {
+router.get("/users/:id", authMiddleware, async function (req, res) {
         try {
             const user = await myDataSource.getRepository(User).findOneBy({
                 id: Number(req.params.id)

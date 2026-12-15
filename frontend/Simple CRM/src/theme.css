@@ -29,8 +29,7 @@ html[data-theme='dark'] .register-page,
 html[data-theme='dark'] .projects-page,
 html[data-theme='dark'] .tasks-page,
 html[data-theme='dark'] .finance-page,
-html[data-theme='dark'] .settings-page,
-html[data-theme='dark'] .storage-page {
+html[data-theme='dark'] .settings-page {
   color: var(--theme-text);
   background: var(--theme-bg);
 }
@@ -65,9 +64,7 @@ html[data-theme='dark'] .finance-metric,
 html[data-theme='dark'] .finance-card,
 html[data-theme='dark'] .finance-nav,
 html[data-theme='dark'] .settings-section,
-html[data-theme='dark'] .settings-account-chip,
-html[data-theme='dark'] .storage-empty-card,
-html[data-theme='dark'] .storage-status {
+html[data-theme='dark'] .settings-account-chip {
   color: var(--theme-text);
   background: var(--theme-surface);
   border-color: var(--theme-border);
@@ -86,7 +83,6 @@ html[data-theme='dark'] .register-brand {
 }
 
 html[data-theme='dark'] .brand-preview,
-html[data-theme='dark'] .storage-empty-icon,
 html[data-theme='dark'] .project-modal .project-client-select-wrap select,
 html[data-theme='dark'] .workspace-icon,
 html[data-theme='dark'] .overview-panel,
@@ -98,11 +94,11 @@ html[data-theme='dark'] .edit-modal-heading {
   border-color: var(--theme-border);
 }
 
-html[data-theme='dark'] :is(.dashboard, .login-page, .register-page, .projects-page, .tasks-page, .finance-page, .settings-page, .storage-page) :is(h1, h2, h3, .dashboard-logo, .breadcrumb, .header-user, .client-name strong, .project-card-header h3, .project-stat-card strong, .project-detail-row strong, .details-title-row h2, .details-section h3, .tasks-heading h1, .tasks-summary strong, .tasks-panel-heading h2, .task-title-cell strong, .finance-client, .money-cell, .settings-heading h1, .settings-section-heading h2, .settings-account-chip strong, .storage-empty-card h2) {
+html[data-theme='dark'] :is(.dashboard, .login-page, .register-page, .projects-page, .tasks-page, .finance-page, .settings-page) :is(h1, h2, h3, .dashboard-logo, .breadcrumb, .header-user, .client-name strong, .project-card-header h3, .project-stat-card strong, .project-detail-row strong, .details-title-row h2, .details-section h3, .tasks-heading h1, .tasks-summary strong, .tasks-panel-heading h2, .task-title-cell strong, .finance-client, .money-cell, .settings-heading h1, .settings-section-heading h2, .settings-account-chip strong) {
   color: var(--theme-text);
 }
 
-html[data-theme='dark'] :is(.dashboard, .login-page, .register-page, .projects-page, .tasks-page, .finance-page, .settings-page, .storage-page) :is(p, small, label, th, td, .brand-description, .preview-header, .preview-stats span, .login-help, .register-switch, .project-description, .project-due, .project-meta, .project-detail-row, .details-description, .details-progress-caption, .tasks-heading p, .tasks-panel-heading p, .task-description-cell, .finance-heading p, .finance-card-header p, .chart-legend, .chart-month small, .settings-heading p, .settings-section-heading p, .settings-field, .settings-account-chip small, .storage-heading p, .storage-status, .storage-note) {
+html[data-theme='dark'] :is(.dashboard, .login-page, .register-page, .projects-page, .tasks-page, .finance-page, .settings-page) :is(p, small, label, th, td, .brand-description, .preview-header, .preview-stats span, .login-help, .register-switch, .project-description, .project-due, .project-meta, .project-detail-row, .details-description, .details-progress-caption, .tasks-heading p, .tasks-panel-heading p, .task-description-cell, .finance-heading p, .finance-card-header p, .chart-legend, .chart-month small, .settings-heading p, .settings-section-heading p, .settings-field, .settings-account-chip small) {
   color: var(--theme-text-secondary);
 }
 
@@ -122,7 +118,7 @@ html[data-theme='dark'] .settings-secondary-button {
   border-color: var(--theme-border);
 }
 
-html[data-theme='dark'] :is(.dashboard, .login-page, .register-page, .projects-page, .tasks-page, .finance-page, .settings-page, .storage-page) :is(input:not([type='checkbox']):not([type='range']), select, textarea) {
+html[data-theme='dark'] :is(.dashboard, .login-page, .register-page, .projects-page, .tasks-page, .finance-page, .settings-page) :is(input:not([type='checkbox']):not([type='range']), select, textarea) {
   color: var(--theme-text);
   background: var(--theme-input);
   border-color: var(--theme-border);
@@ -169,16 +165,6 @@ html[data-theme='dark'] .sidebar-link.active,
 html[data-theme='dark'] .finance-nav a.active {
   color: #b8c2ff;
   background: #252f4b;
-}
-
-.sidebar-link.storage-link.active {
-  color: #46505c;
-  background: #e7eaee;
-}
-
-html[data-theme='dark'] .dashboard-sidebar .sidebar-link.storage-link.active {
-  color: #e2e5e9;
-  background: #3b424c;
 }
 
 html[data-theme='dark'] .brand-logo {

@@ -9,7 +9,6 @@ import Projects from "./Projects";
 import Tasks from "./Tasks";
 import Settings from "./Settings";
 import Finance from "./Finance";
-import StoragePage from "./Storage";
 import ThemeToggle, { type Theme } from "./ThemeToggle";
 import "./theme.css";
 import "./Dashboard.css";
@@ -18,7 +17,7 @@ import NorthstarScene from "./NorthstarScene";
 
 const pageNames = {
   dashboard: "Обзор", team: "Команда", clients: "Клиенты", projects: "Проекты",
-  tasks: "Задачи", finance: "Финансы", storage: "Хранилище", settings: "Настройки",
+  tasks: "Задачи", finance: "Финансы", settings: "Настройки",
 } as const;
 type Page = keyof typeof pageNames;
 const pages = Object.keys(pageNames) as Page[];
@@ -85,7 +84,7 @@ function App() {
   const [metricStates, setMetricStates] = useState<Partial<Record<Page, "ready" | "error">>>({});
   const [clients, setClients] = useState<Client[]>([]);
   const [projects, setProjects] = useState<ProjectSummary[]>([]);
-  const [taskSummary] = useState<TaskSummary>({ total: 0, active: 0, waiting: 0, completed: 0 });
+  const [taskSummary, setTaskSummary] = useState<TaskSummary>({ total: 0, active: 0, waiting: 0, completed: 0 });
   const [isLoggedIn, setIsLoggedIn] = useState(false);
   const [showRegister, setShowRegister] = useState(false);
   const [user, setUser] = useState<User | null>(null);
@@ -166,6 +165,8 @@ function App() {
       socket.close();
     };
   }, [isLoggedIn]);
+
+ 
   function toggleTheme() {
     setTheme((current) => current === "dark" ? "light" : "dark");
   }
@@ -428,8 +429,6 @@ function App() {
             <Tasks username={user.username} />
           ) : currentPage === "finance" ? (
             <Finance />
-          ) : currentPage === "storage" ? (
-            <StoragePage />
           ) : currentPage === "settings" ? (
             <Settings theme={theme} onThemeChange={setTheme} />
           ) : currentPage === "clients" || currentPage === "dashboard" ? (

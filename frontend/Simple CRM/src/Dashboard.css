@@ -140,8 +140,7 @@ html[data-theme='light'] :is(.dashboard,.auth-page) { background: var(--cg-panel
 html[data-theme] :is(.dashboard,.auth-page)::before { content: ''; position: absolute; z-index: -1; inset: 0; pointer-events: none; background: radial-gradient(ellipse at 10% 12%,rgba(139,92,246,.1),transparent 35%),radial-gradient(ellipse at 98% 20%,rgba(34,211,238,.08),transparent 38%),repeating-linear-gradient(120deg,rgba(255,255,255,.012) 0 1px,transparent 1px 5px); animation: chromatic-atmosphere 22s ease-in-out infinite alternate; }
 @keyframes chromatic-atmosphere { from { opacity: .6; } to { opacity: 1; } }
 html[data-theme] .dashboard { --dash-accent: var(--cg-violet); --dash-ink: var(--accent-ink); --dash-tint: rgba(139,92,246,.17); --dash-shadow: var(--cg-shadow); }
-html[data-theme] :is(.dashboard-main,.dashboard-content,.page-transition,.projects-page,.tasks-page,.member-page,.finance-page,.settings-page,.vault-app) { min-width: 0; color: var(--cg-text); background: transparent; }
-html[data-theme] .vault-app { border: 0; }
+html[data-theme] :is(.dashboard-main,.dashboard-content,.page-transition,.projects-page,.tasks-page,.member-page,.finance-page,.settings-page) { min-width: 0; color: var(--cg-text); background: transparent; }
 /* Floating navigation */
 html[data-theme] .dashboard .dashboard-sidebar { width: 204px; min-width: 204px; margin: 10px 0 10px 10px; padding: 19px 13px 15px; border: 1px solid rgba(225,225,255,.1); border-radius: 17px; background: var(--cg-panel); box-shadow: var(--cg-shadow); backdrop-filter: blur(20px) saturate(140%); }
 html[data-theme] .dashboard .dashboard-logo { margin: 0 5px 23px; gap: 9px; color: var(--cg-text); font-size: 15px; }
@@ -157,14 +156,13 @@ html[data-theme] .dashboard .sidebar-link.active { color: var(--cg-text); border
 html[data-theme] .dashboard .sidebar-profile { padding: 14px 5px 2px; border-color: var(--cg-line); }
 html[data-theme] .dashboard .dashboard-header { height: 60px; padding: 0 26px; background: var(--cg-panel); border-color: var(--cg-line); }
 html[data-theme] .dashboard .header-actions { gap: 10px; }
-html[data-theme] .dashboard .dashboard-content,html[data-theme] :is(.projects-page,.tasks-page,.member-page,.finance-page,.settings-page),html[data-theme] .vault-content { padding: 26px 28px 34px; }
-html[data-theme] .vault-content { max-width: 100%; }
+html[data-theme] .dashboard .dashboard-content,html[data-theme] :is(.projects-page,.tasks-page,.member-page,.finance-page,.settings-page) { padding: 26px 28px 34px; }
 html[data-theme] :is(.dashboard,.auth-page) :is(h1,h2,h3,h4,strong,.dashboard-logo,.breadcrumb,.header-user,.client-name strong,.money-cell,.finance-client,.member-name) { color: var(--cg-text); }
 html[data-theme] :is(.dashboard,.auth-page) :is(p,small,label,th,td) { color: var(--cg-muted); }
-html[data-theme] :is(.dashboard-welcome h1,.projects-welcome h1,.tasks-heading h1,.member-heading h1,.finance-heading h1,.settings-heading h1,.vault-page-heading h1) { font-size: 25px; letter-spacing: -.03em; }
-html[data-theme] :is(.projects-page) { --section-rgb: 139,92,246; } html[data-theme] :is(.tasks-page) { --section-rgb: 16,185,129; } html[data-theme] :is(.member-page) { --section-rgb: 236,72,153; } html[data-theme] :is(.finance-page) { --section-rgb: 59,130,246; } html[data-theme] :is(.vault-app,.settings-page) { --section-rgb: 34,211,238; } html[data-theme] :is(.dashboard-welcome,.clients-panel) { --section-rgb: 245,158,11; }
-html[data-theme] :is(.welcome-label,.tasks-eyebrow,.finance-eyebrow,.settings-eyebrow,.vault-eyebrow,.details-eyebrow,.projects-label,.settings-subheading) { color: rgb(var(--section-rgb)); filter: brightness(1.3); }
-html[data-theme] :is(.dashboard-panel,.project-stat-card,.tasks-summary article,.tasks-panel,.member-panel,.finance-metric,.finance-card,.finance-nav,.settings-section,.settings-account-chip,.vault-table-scroll,.vault-preview-stage,.auth-sheet) { color: var(--cg-text); border: 1px solid var(--cg-line); border-radius: 16px; background: radial-gradient(ellipse at 90% 0%,rgba(var(--section-rgb),.12),transparent 60%),var(--cg-panel); box-shadow: var(--cg-shadow); backdrop-filter: blur(20px) saturate(145%); }
+html[data-theme] :is(.dashboard-welcome h1,.projects-welcome h1,.tasks-heading h1,.member-heading h1,.finance-heading h1,.settings-heading h1) { font-size: 25px; letter-spacing: -.03em; }
+html[data-theme] :is(.projects-page) { --section-rgb: 139,92,246; } html[data-theme] :is(.tasks-page) { --section-rgb: 16,185,129; } html[data-theme] :is(.member-page) { --section-rgb: 236,72,153; } html[data-theme] :is(.finance-page) { --section-rgb: 59,130,246; } html[data-theme] :is(.settings-page) { --section-rgb: 34,211,238; } html[data-theme] :is(.dashboard-welcome,.clients-panel) { --section-rgb: 245,158,11; }
+html[data-theme] :is(.welcome-label,.tasks-eyebrow,.finance-eyebrow,.settings-eyebrow,.details-eyebrow,.projects-label,.settings-subheading) { color: rgb(var(--section-rgb)); filter: brightness(1.3); }
+html[data-theme] :is(.dashboard-panel,.project-stat-card,.tasks-summary article,.tasks-panel,.member-panel,.finance-metric,.finance-card,.finance-nav,.settings-section,.settings-account-chip,.auth-sheet) { color: var(--cg-text); border: 1px solid var(--cg-line); border-radius: 16px; background: radial-gradient(ellipse at 90% 0%,rgba(var(--section-rgb),.12),transparent 60%),var(--cg-panel); box-shadow: var(--cg-shadow); backdrop-filter: blur(20px) saturate(145%); }
 /* Bento dashboard */
 html[data-theme] .dashboard-content:has(.workspace-hero) { display: grid; grid-template-columns: minmax(0,2fr) minmax(200px,1fr); gap: 14px; align-items: stretch; }
 html[data-theme] .workspace-hero { position: relative; min-height: 245px; grid-template-columns: repeat(2,minmax(0,1fr)); overflow: hidden; border: 1px solid rgba(201,184,255,.18); border-radius: 20px; background: radial-gradient(ellipse at 72% 45%,rgba(139,92,246,.34),transparent 46%),radial-gradient(ellipse at 98% 10%,rgba(34,211,238,.2),transparent 42%),linear-gradient(120deg,rgba(48,36,82,.94),rgba(19,21,39,.9) 60%,rgba(14,32,46,.86)); box-shadow: var(--cg-shadow); }
@@ -201,21 +199,21 @@ html[data-theme] :is(.dashboard,.auth-page) :is(input,select,textarea):focus { o
 html[data-theme] :is(input,textarea)::placeholder { color: var(--cg-muted); }
 html[data-theme] :is(input[type='checkbox'],input[type='range']) { accent-color: #a588ff; }
 html[data-theme] option { color: var(--cg-text); background: var(--theme-input); }
-html[data-theme] :is(.add-client-button,.modal-submit,.tasks-add-button,.tasks-save-button,.finance-add-button,.settings-save-button,.vault-upload-button,.auth-submit,.details-primary-button,.hero-actions button:first-child,.tasks-empty-state button) { color: white; background: linear-gradient(135deg,rgba(var(--section-rgb),.95),#6555d8); border: 1px solid rgba(255,255,255,.18); border-radius: 9px; box-shadow: inset 0 1px rgba(255,255,255,.25),0 6px 20px rgba(var(--section-rgb),.2); transition: filter .2s,transform .18s; }
-html[data-theme] :is(.add-client-button,.modal-submit,.tasks-add-button,.tasks-save-button,.finance-add-button,.settings-save-button,.vault-upload-button,.auth-submit,.details-primary-button,.hero-actions button:first-child,.tasks-empty-state button):hover { filter: brightness(1.15); }
+html[data-theme] :is(.add-client-button,.modal-submit,.tasks-add-button,.tasks-save-button,.finance-add-button,.settings-save-button,.auth-submit,.details-primary-button,.hero-actions button:first-child,.tasks-empty-state button) { color: white; background: linear-gradient(135deg,rgba(var(--section-rgb),.95),#6555d8); border: 1px solid rgba(255,255,255,.18); border-radius: 9px; box-shadow: inset 0 1px rgba(255,255,255,.25),0 6px 20px rgba(var(--section-rgb),.2); transition: filter .2s,transform .18s; }
+html[data-theme] :is(.add-client-button,.modal-submit,.tasks-add-button,.tasks-save-button,.finance-add-button,.settings-save-button,.auth-submit,.details-primary-button,.hero-actions button:first-child,.tasks-empty-state button):hover { filter: brightness(1.15); }
 html[data-theme] :is(.dashboard,.auth-page) button:active { transform: scale(.98); }
 html[data-theme] :is(.dashboard,.auth-page) button:disabled { opacity: .45; cursor: not-allowed; transform: none; }
-html[data-theme] :is(.theme-toggle,.notification-button,.logout-button,.view-all-button,.projects-filter,.tasks-filter-button,.task-row-actions button,.details-secondary-button,.tasks-cancel-button,.finance-period,.settings-secondary-button,.vault-secondary-button,.hero-actions button:not(:first-child),.member-add,.member-close,.close-button,.tasks-modal-close,.finance-delete-button,.vault-delete-action) { color: var(--cg-text); background: linear-gradient(145deg,rgba(255,255,255,.09),rgba(255,255,255,.035)); border: 1px solid var(--cg-line); box-shadow: inset 0 1px rgba(255,255,255,.07); }
-html[data-theme] :is(.theme-toggle,.notification-button,.logout-button,.view-all-button,.projects-filter,.tasks-filter-button,.task-row-actions button,.details-secondary-button,.tasks-cancel-button,.finance-period,.settings-secondary-button,.vault-secondary-button,.hero-actions button:not(:first-child),.member-add,.member-close,.close-button,.tasks-modal-close):hover { color: var(--cg-text); background: rgba(var(--section-rgb),.18); border-color: rgba(211,202,255,.25); }
-html[data-theme] :is(.clients-table,.tasks-table,.finance-table,.vault-table) th { color: var(--cg-muted); background: rgba(255,255,255,.035); border-color: var(--cg-line); }
-html[data-theme] :is(.clients-table,.tasks-table,.finance-table,.vault-table) td { color: var(--cg-text); border-color: var(--cg-line); }
-html[data-theme] :is(.clients-table,.tasks-table,.finance-table,.vault-table) tbody tr:hover,html[data-theme] .member-row:hover { background: rgba(var(--section-rgb),.1); }
+html[data-theme] :is(.theme-toggle,.notification-button,.logout-button,.view-all-button,.projects-filter,.tasks-filter-button,.task-row-actions button,.details-secondary-button,.tasks-cancel-button,.finance-period,.settings-secondary-button,.hero-actions button:not(:first-child),.member-add,.member-close,.close-button,.tasks-modal-close,.finance-delete-button) { color: var(--cg-text); background: linear-gradient(145deg,rgba(255,255,255,.09),rgba(255,255,255,.035)); border: 1px solid var(--cg-line); box-shadow: inset 0 1px rgba(255,255,255,.07); }
+html[data-theme] :is(.theme-toggle,.notification-button,.logout-button,.view-all-button,.projects-filter,.tasks-filter-button,.task-row-actions button,.details-secondary-button,.tasks-cancel-button,.finance-period,.settings-secondary-button,.hero-actions button:not(:first-child),.member-add,.member-close,.close-button,.tasks-modal-close):hover { color: var(--cg-text); background: rgba(var(--section-rgb),.18); border-color: rgba(211,202,255,.25); }
+html[data-theme] :is(.clients-table,.tasks-table,.finance-table) th { color: var(--cg-muted); background: rgba(255,255,255,.035); border-color: var(--cg-line); }
+html[data-theme] :is(.clients-table,.tasks-table,.finance-table) td { color: var(--cg-text); border-color: var(--cg-line); }
+html[data-theme] :is(.clients-table,.tasks-table,.finance-table) tbody tr:hover,html[data-theme] .member-row:hover { background: rgba(var(--section-rgb),.1); }
 html[data-theme] :is(.modal-overlay,.tasks-modal-backdrop) { background: rgba(5,5,12,.7); backdrop-filter: blur(5px); }
 html[data-theme] :is(.client-modal,.tasks-modal,.member-dialog,.modal-overlay .project-edit-modal) { color: var(--cg-text); background: radial-gradient(ellipse at 85% 0%,rgba(var(--section-rgb),.2),transparent 60%),var(--theme-surface); border: 1px solid rgba(225,222,255,.17); border-radius: 18px; box-shadow: inset 0 1px rgba(255,255,255,.12),0 24px 70px rgba(0,0,0,.5); backdrop-filter: blur(24px) saturate(145%); }
 html[data-theme] :is(.client-modal,.tasks-modal,.member-dialog)::backdrop { background: rgba(5,5,12,.7); backdrop-filter: blur(5px); }
 html[data-theme] :is(.modal-header,.tasks-modal-header,.edit-modal-heading,.details-section,.details-progress-card,.edit-form-section,.project-progress-input,.project-client-selected,.tasks-client-selected,.finance-inline-form) { color: var(--cg-text); background: rgba(255,255,255,.035); border-color: var(--cg-line); }
-html[data-theme] :is(.project-toast,.vault-notice,.settings-mail-message,.tasks-error,.tasks-form-error,.finance-error) { color: #f7f4ff; background: linear-gradient(135deg,rgba(var(--section-rgb),.27),rgba(35,34,50,.96)); border: 1px solid var(--cg-line); box-shadow: var(--cg-shadow); }
-html[data-theme] :is(.project-client-chip,.vault-format-tag,.vault-file-icon,.settings-section-icon,.finance-metric-icon,.tasks-summary-icon,.empty-icon,.tasks-empty-icon,.tasks-total-count,.project-client-avatar,.tasks-client-avatar,.edit-modal-icon,.edit-section-number,.finance-client b,.table-count) { color: var(--cg-text); background: rgba(var(--section-rgb),.2); border-color: var(--cg-line); }
+html[data-theme] :is(.project-toast,.settings-mail-message,.tasks-error,.tasks-form-error,.finance-error) { color: #f7f4ff; background: linear-gradient(135deg,rgba(var(--section-rgb),.27),rgba(35,34,50,.96)); border: 1px solid var(--cg-line); box-shadow: var(--cg-shadow); }
+html[data-theme] :is(.project-client-chip,.settings-section-icon,.finance-metric-icon,.tasks-summary-icon,.empty-icon,.tasks-empty-icon,.tasks-total-count,.project-client-avatar,.tasks-client-avatar,.edit-modal-icon,.edit-section-number,.finance-client b,.table-count) { color: var(--cg-text); background: rgba(var(--section-rgb),.2); border-color: var(--cg-line); }
 html[data-theme] :is(.project-tag,.task-status-tag,.finance-status,.finance-category) { color: var(--cg-text); background: rgba(139,92,246,.2); }
 html[data-theme] :is(.finance-status.paid,.task-status-tag.completed,.project-tag.completed) { color: #a7f3cf; background: rgba(16,185,129,.2); }
 html[data-theme] :is(.finance-status.pending,.finance-status.partial,.task-status-tag.to-do) { color: #ffe0a6; background: rgba(245,158,11,.2); }
@@ -234,7 +232,7 @@ html[data-theme] .northstar-scene { filter: saturate(1.1); }
 html[data-theme] :focus-visible { outline: 2px solid #c5b2ff; outline-offset: 3px; }
 @supports not ((backdrop-filter: blur(20px)) or (-webkit-backdrop-filter: blur(20px))) { html[data-theme] :is(.dashboard .dashboard-sidebar,.auth-sheet,.client-modal,.tasks-modal,.member-dialog) { background-color: #232231; } }
 @media (max-width: 1000px) { html[data-theme] .dashboard .dashboard-sidebar { width: 182px; min-width: 182px; } }
-@media (max-width: 800px) { html[data-theme] :is(.dashboard,.auth-page) { margin: 8px; min-height: calc(100vh - 16px); border-radius: 17px; } html[data-theme] .dashboard .dashboard-sidebar { display: none; } html[data-theme] .dashboard-content:has(.workspace-hero) { grid-template-columns: 1fr; } html[data-theme] .workspace-hero { grid-template-columns: 1fr; min-height: 0; } html[data-theme] .hero-copy { padding: 24px; } html[data-theme] .workspace-shortcuts { grid-column: 1; grid-row: auto; grid-template-columns: 1fr 1fr; } html[data-theme] .workspace-shortcuts button { min-height: 72px; } html[data-theme] .workspace-metrics { grid-column: 1; } html[data-theme] .dashboard .dashboard-content,html[data-theme] :is(.projects-page,.tasks-page,.member-page,.finance-page,.settings-page),html[data-theme] .vault-content { padding: 20px 16px 28px; } }
+@media (max-width: 800px) { html[data-theme] :is(.dashboard,.auth-page) { margin: 8px; min-height: calc(100vh - 16px); border-radius: 17px; } html[data-theme] .dashboard .dashboard-sidebar { display: none; } html[data-theme] .dashboard-content:has(.workspace-hero) { grid-template-columns: 1fr; } html[data-theme] .workspace-hero { grid-template-columns: 1fr; min-height: 0; } html[data-theme] .hero-copy { padding: 24px; } html[data-theme] .workspace-shortcuts { grid-column: 1; grid-row: auto; grid-template-columns: 1fr 1fr; } html[data-theme] .workspace-shortcuts button { min-height: 72px; } html[data-theme] .workspace-metrics { grid-column: 1; } html[data-theme] .dashboard .dashboard-content,html[data-theme] :is(.projects-page,.tasks-page,.member-page,.finance-page,.settings-page) { padding: 20px 16px 28px; } }
 @media (max-width: 600px) { html[data-theme] .dashboard .dashboard-header { padding: 0 10px; } html[data-theme] .workspace-metrics { grid-template-columns: 1fr; gap: 9px; } html[data-theme] .workspace-metric { min-height: 86px; } html[data-theme] .workspace-metric strong { font-size: 30px; } html[data-theme] .auth-entry { padding: 65px 16px 24px; } html[data-theme] .auth-sheet { padding: 24px; } }
 @media (prefers-reduced-motion: reduce) { html[data-theme] *,html[data-theme] *::before,html[data-theme] *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; scroll-behavior: auto !important; } }
 
@@ -285,11 +283,11 @@ html[data-theme] :is(.workspace-metric,.workspace-shortcuts button):hover::after
 @supports (background-clip: text) {
   html[data-theme="dark"] :is(.hero-copy h1,.workspace-metric strong) { color: #fff; background: linear-gradient(110deg,#fff 15%,#e6deff 58%,#a7efff); -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent; }
 }
-html[data-theme] :is(.add-client-button,.modal-submit,.tasks-add-button,.tasks-save-button,.finance-add-button,.settings-save-button,.vault-upload-button,.auth-submit,.details-primary-button,.hero-actions button:first-child) {
+html[data-theme] :is(.add-client-button,.modal-submit,.tasks-add-button,.tasks-save-button,.finance-add-button,.settings-save-button,.auth-submit,.details-primary-button,.hero-actions button:first-child) {
   background-image: linear-gradient(180deg,rgba(255,255,255,.18),transparent 48%),linear-gradient(135deg,rgba(var(--section-rgb),.88),rgba(85,77,204,.88));
   box-shadow: inset 0 1px rgba(255,255,255,.32),inset 0 -1px rgba(0,0,0,.2),0 6px 20px rgba(var(--section-rgb),.2);
 }
-html[data-theme] :is(.project-tag,.task-status-tag,.finance-status,.finance-category,.vault-format-tag) { border: 1px solid rgba(255,255,255,.1); box-shadow: inset 0 1px rgba(255,255,255,.08); }
+html[data-theme] :is(.project-tag,.task-status-tag,.finance-status,.finance-category) { border: 1px solid rgba(255,255,255,.1); box-shadow: inset 0 1px rgba(255,255,255,.08); }
 html[data-theme] .dashboard .sidebar-link.active { background: linear-gradient(105deg,rgba(139,92,246,.35),rgba(59,130,246,.13),rgba(34,211,238,.05)); background-size: 180% 100%; transition: background-position .35s ease,border-color .2s,color .2s; }
 html[data-theme] .dashboard .sidebar-link.active:hover { background-position: 100% 0; }
 html[data-theme] :is(.client-modal,.tasks-modal,.member-dialog) { box-shadow: inset 0 1px rgba(255,255,255,.14),0 30px 75px rgba(0,0,0,.48),0 10px 24px rgba(var(--section-rgb),.1); }
@@ -303,17 +301,17 @@ html[data-theme] :is(.client-modal,.tasks-modal,.member-dialog) { box-shadow: in
   html[data-theme] .dashboard .dashboard-header { min-width: 0; gap: 8px; }
   html[data-theme] .mobile-page-select { flex: 1 1 0; width: 0; max-width: 240px; min-height: 40px; }
   html[data-theme] .dashboard .header-actions { flex: 0 0 auto; gap: 6px; }
-  html[data-theme] :is(.clients-table-wrapper,.tasks-table-wrap,.finance-table-wrap,.vault-table-scroll) { max-width: 100%; overflow-x: auto; overscroll-behavior-x: contain; -webkit-overflow-scrolling: touch; }
+  html[data-theme] :is(.clients-table-wrapper,.tasks-table-wrap,.finance-table-wrap) { max-width: 100%; overflow-x: auto; overscroll-behavior-x: contain; -webkit-overflow-scrolling: touch; }
   html[data-theme] :is(.clients-table,.tasks-table,.finance-table) { width: max-content; min-width: 100%; }
-  html[data-theme] :is(.dashboard-content,.projects-page,.tasks-page,.member-page,.finance-page,.settings-page,.vault-content) { min-width: 0; }
-  html[data-theme] :is(.dashboard-welcome,.projects-welcome,.tasks-heading,.member-heading,.finance-heading,.settings-heading,.vault-page-heading) { gap: 12px; }
+  html[data-theme] :is(.dashboard-content,.projects-page,.tasks-page,.member-page,.finance-page,.settings-page) { min-width: 0; }
+  html[data-theme] :is(.dashboard-welcome,.projects-welcome,.tasks-heading,.member-heading,.finance-heading,.settings-heading) { gap: 12px; }
   html[data-theme] :is(.dashboard-welcome,.projects-welcome,.tasks-heading,.finance-heading,.settings-heading) { align-items: flex-start; }
   html[data-theme] :is(.project-card,.finance-card,.settings-section,.tasks-panel,.dashboard-panel,.member-panel) { min-width: 0; }
   html[data-theme] :is(.modal-overlay,.tasks-modal-backdrop) { padding: 12px; }
   html[data-theme] :is(.client-modal,.tasks-modal,.member-dialog,.modal-overlay .project-edit-modal) { width: min(100%,560px); max-width: 100%; max-height: calc(100dvh - 24px); overflow-y: auto; overscroll-behavior: contain; }
   html[data-theme] dialog:is(.member-dialog,.team-dialog) { width: min(100% - 24px, 430px); max-height: calc(100dvh - 24px); }
   html[data-theme] :is(.client-modal,.tasks-modal,.member-dialog,.settings-page,.finance-inline-form,.auth-page) :is(input:not([type='checkbox']):not([type='range']):not([type='file']),select,textarea) { font-size: 16px; }
-  html[data-theme] :is(.project-toast,.vault-notice) { overflow-wrap: anywhere; }
+  html[data-theme] :is(.project-toast) { overflow-wrap: anywhere; }
 }
 @media (max-width: 600px) {
   html[data-theme] :is(.dashboard,.auth-page) { margin: 6px; min-height: calc(100dvh - 12px); }
@@ -322,8 +320,8 @@ html[data-theme] :is(.client-modal,.tasks-modal,.member-dialog) { box-shadow: in
   html[data-theme] .dashboard .header-user span { display: none; }
   html[data-theme] .dashboard :is(.notification-button,.theme-toggle) { min-width: 38px; min-height: 38px; }
   html[data-theme] .dashboard .logout-button { min-height: 38px; padding-inline: 9px; }
-  html[data-theme] .dashboard .dashboard-content,html[data-theme] :is(.projects-page,.tasks-page,.member-page,.finance-page,.settings-page),html[data-theme] .vault-content { padding: 18px 14px 28px; }
-  html[data-theme] :is(.hero-copy h1,.dashboard-welcome h1,.projects-welcome h1,.tasks-heading h1,.member-heading h1,.finance-heading h1,.settings-heading h1,.vault-page-heading h1) { font-size: clamp(22px,6vw,27px); overflow-wrap: anywhere; }
+  html[data-theme] .dashboard .dashboard-content,html[data-theme] :is(.projects-page,.tasks-page,.member-page,.finance-page,.settings-page) { padding: 18px 14px 28px; }
+  html[data-theme] :is(.hero-copy h1,.dashboard-welcome h1,.projects-welcome h1,.tasks-heading h1,.member-heading h1,.finance-heading h1,.settings-heading h1) { font-size: clamp(22px,6vw,27px); overflow-wrap: anywhere; }
   html[data-theme] .hero-actions { gap: 8px; }
   html[data-theme] .hero-actions button { min-height: 42px; }
   html[data-theme] .workspace-metrics { grid-template-columns: minmax(0,1fr); }
@@ -333,7 +331,7 @@ html[data-theme] :is(.client-modal,.tasks-modal,.member-dialog) { box-shadow: in
   html[data-theme] .workspace-shortcuts button { min-width: 0; padding: 12px; overflow-wrap: anywhere; }
   html[data-theme] :is(.projects-stats,.projects-grid,.tasks-summary,.settings-fields,.settings-fields-inline,.finance-lower-grid) { grid-template-columns: minmax(0,1fr); }
   html[data-theme] :is(.projects-welcome,.tasks-heading,.finance-heading,.settings-heading,.dashboard-welcome) { flex-direction: column; }
-  html[data-theme] :is(.projects-section-heading,.tasks-panel-heading,.finance-card-header,.vault-page-heading,.member-heading) { flex-wrap: wrap; }
+  html[data-theme] :is(.projects-section-heading,.tasks-panel-heading,.finance-card-header,.member-heading) { flex-wrap: wrap; }
   html[data-theme] :is(.settings-fields,.settings-fields-inline) { padding-left: 0; }
   html[data-theme] .settings-section { padding: 18px 16px; }
   html[data-theme] .settings-section-heading { align-items: flex-start; }
@@ -349,10 +347,6 @@ html[data-theme] :is(.client-modal,.tasks-modal,.member-dialog) { box-shadow: in
   html[data-theme] .member-results .member-add { margin: 0; min-height: 38px; }
   html[data-theme] .member-panel .member-row { min-width: 0; flex-wrap: wrap; }
   html[data-theme] .member-panel .member-row > span:not(.member-avatar) { min-width: 0; overflow-wrap: anywhere; }
-  html[data-theme] .vault-preview-heading { align-items: flex-start; flex-direction: column; }
-  html[data-theme] .vault-preview-title { max-width: 100%; }
-  html[data-theme] .vault-preview-stage { min-height: 300px; padding: 10px; }
-  html[data-theme] .vault-preview-text { padding: 14px; font-size: 12px; }
   html[data-theme] .project-toast { left: 12px; right: 12px; bottom: max(12px,env(safe-area-inset-bottom)); max-width: none; }
 }
 @media (max-width: 380px) {
