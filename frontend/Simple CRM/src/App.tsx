@@ -425,7 +425,7 @@ function App() {
           ) : currentPage === "projects" ? (
             <Projects username={user.username} />
           ) : currentPage === "tasks" ? (
-            <Tasks />
+            <Tasks username={user.username} />
           ) : currentPage === "finance" ? (
             <Finance />
           ) : currentPage === "storage" ? (

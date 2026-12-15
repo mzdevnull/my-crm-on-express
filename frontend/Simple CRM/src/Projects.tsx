@@ -1,5 +1,5 @@
 import { API_URL } from './api';
-import { useEffect, useState,useRef } from "react";
+import { useEffect, useState, useRef } from "react";
 import "./Projects.css";
 
 const labels: Record<string, string> = {
@@ -46,26 +46,53 @@ function Projects({ username }: { username: string }) {
   const [statusFilter, setStatusFilter] = useState("All statuses");
   const [clientsList, setClientsList] = useState<Client[]>([]);
   const [selectedClientId, setSelectedClientId] = useState<string>('');
-  const [notice, setNotice] = useState<{ content: string; username?: string } | null>(null);
+  const [notice, setNotice] = useState<{ content: string } | null>(null);
   const socketRef = useRef<WebSocket | null>(null);
-useEffect(() => {
-  const token = localStorage.getItem('token');
-  if (!token) return;
+  useEffect(() => {
+    const token = localStorage.getItem('token');
+    if (!token) return;
 
-  const socket = new WebSocket('ws://localhost:3000?token=' + encodeURIComponent(token));
-  socketRef.current = socket;
+    const socket = new WebSocket('ws://localhost:3000?token=' + encodeURIComponent(token));
+    socketRef.current = socket;
 
-  socket.onmessage = (event) => {
-    const message = JSON.parse(event.data);
-    if (message.type === "notification" || message.type === "notificationToDelete") {
-      setNotice(message);
-    }
-  };
+    socket.onmessage = (event) => {
+      const message = JSON.parse(event.data);
+      if (message.type === "notification" || message.type === "notificationToDelete"|| message.type === 'notificationToPatch') {
+        const action = message.type === "notificationToPatch" ? "изменён"
+          : message.type === "notificationToDelete" ? "удалён" : "создан";
+        setNotice({ content: `Проект ${action}.${message.username ? ` Автор — ${message.username}` : ""}` });
+        getProjects()
+      }
+    };
 
-  return () => socket.close();
-}, []);
-  function sendProjectNotification(type: 'notification' | 'notificationToDelete', username: string) {
+    return () => socket.close();
+  }, []);
+  function sendProjectNotification(type: 'notification' | 'notificationToDelete' |'notificationToPatch', username: string) {
     socketRef.current?.send(JSON.stringify({ type, username }))
+  }
+  async function getProjects() {
+    const token = localStorage.getItem('token');
+    if (!token) return;
+
+    try {
+      const response = await fetch(`${API_URL}/projects`, {
+        headers: {
+          Authorization: `Bearer ${token}`,
+        },
+      });
+
+      const data = await response.json();
+
+      if (!response.ok) {
+        throw new Error(data.error || "Не удалось загрузить проекты");
+      }
+
+      setProjects(data);
+      setLoadState("ready");
+    } catch (error) {
+      setLoadState("error");
+      console.error("Ошибка загрузки проектов:", error);
+    }
   }
 
 
@@ -151,7 +178,7 @@ useEffect(() => {
       setProgress(0);
       setIsAddOpen(false);
       if (loadState === "error") reloadProjects();
-      sendProjectNotification('notification',username);
+      sendProjectNotification('notification', username);
     } catch (error) {
       console.error("Ошибка запроса:", error);
     }
@@ -173,7 +200,7 @@ useEffect(() => {
         currentProjects.filter((project) => project.id !== projectId),
       );
       if (selectedProject?.id === projectId) setSelectedProject(null);
-      sendProjectNotification('notificationToDelete',username);
+      sendProjectNotification('notificationToDelete', username);
     } catch (error) {
       console.error("Ошибка запроса при удалении проекта:", error);
     }
@@ -269,7 +296,7 @@ useEffect(() => {
   return (
     <section className="projects-page">
       <div role="status">
-        {notice && <div className="project-toast"><span aria-hidden="true">✓</span>{notice.username ? `Проект создан. Автор — ${notice.username}` : notice.content}</div>}
+        {notice && <div className="project-toast"><span aria-hidden="true">✓</span>{notice.content}</div>}
       </div>
       <div className="projects-welcome">
         <div>

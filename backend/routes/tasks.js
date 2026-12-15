@@ -10,7 +10,7 @@ const router = express.Router();
 router.get('/tasks', authMiddleware, async (req, res) => {
         try {
             const tasks = await myDataSource.getRepository(Tasks).find({
-                where: { userId: req.user.id },
+                
                 relations: { project: true, client: true },
                 order: { id: 'DESC' }
             });

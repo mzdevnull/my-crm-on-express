@@ -82,7 +82,23 @@ async function bootstrap() {
                 return;
             }
             if (message?.type === 'notificationToDelete') {
-                broadcast({ type: 'notificationToDelete', content: 'Project deleted!' });
+                broadcast({ type: 'notificationToDelete', content: 'Project deleted!', username: user.username });
+                return;
+            }
+            if (message?.type === 'notificationToPatch') {
+                broadcast({ type: 'notificationToPatch', content: 'Project datas are changed!', username: user.username });
+                return;
+            }
+            if (message?.type === 'taskNotification') {
+                broadcast({ type: 'taskNotification', content: 'Task created!', username: user.username });
+                return;
+            }
+            if (message?.type === 'taskNotificationToDelete') {
+                broadcast({ type: 'taskNotificationToDelete', content: 'Task deleted!', username: user.username });
+                return;
+            }
+            if (message?.type === 'taskNotificationToPatch') {
+                broadcast({ type: 'taskNotificationToPatch', content: 'Task updated!', username: user.username });
                 return;
             }
             if (message?.type === 'AddedClient') {
@@ -100,7 +116,7 @@ async function bootstrap() {
             const content = message.content;
             const client = clients.get(receiverId);
             if (client && client.readyState === 1) {
-                client.send(JSON.stringify({ senderId: user.id, content }));
+                broadcast(JSON.stringify({ senderId: user.id, content }));
             }
         });
 

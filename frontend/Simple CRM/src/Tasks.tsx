@@ -1,5 +1,5 @@
 import { API_URL } from './api';
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import "./Tasks.css";
 
 const labels: Record<string, string> = {
@@ -22,7 +22,11 @@ interface Client {
   name: string;
 }
 
-function Tasks() {
+type TaskNotification = "taskNotification" | "taskNotificationToDelete" | "taskNotificationToPatch";
+
+function Tasks({ username }: { username: string }) {
+  const socketRef = useRef<WebSocket | null>(null);
+  const [notice, setNotice] = useState<{ content: string } | null>(null);
   const [isAddOpen, setIsAddOpen] = useState(false);
   const [isEditOpen, setIsEditOpen] = useState(false);
   const [editingTaskId, setEditingTaskId] = useState<number | null>(null);
@@ -43,24 +47,57 @@ function Tasks() {
       .then((data) => setClientsList(data))
       .catch((error) => console.error("Ошибка загрузки клиентов:", error));
 
-    fetch(`${API_URL}/tasks`, {
-      headers: {
-        Authorization: `Bearer ${token}`,
-      },
-    })
-      .then(async (response) => {
-        const data = await response.json();
+    if (!token) return;
+    const socket = new WebSocket("ws://localhost:3000?token=" + encodeURIComponent(token));
+    socketRef.current = socket;
+    socket.onmessage = (event) => {
+      const { type, username } = JSON.parse(event.data);
+      if (type !== "taskNotification" && type !== "taskNotificationToDelete" && type !== "taskNotificationToPatch") return;
 
-        if (!response.ok) {
-          throw new Error(data.error || "Не удалось загрузить задачи");
-        }
+      const action = type === "taskNotificationToPatch" ? "изменена"
+        : type === "taskNotificationToDelete" ? "удалена" : "создана";
+      setNotice({ content: `Задача ${action}.${username ? ` Автор — ${username}` : ""}` });
+      getTasks();
+    };
+    getTasks();
 
-        setTasks(data);
+    return () => {
+      socketRef.current = null;
+      socket.close();
+    };
+
+    function getTasks() {
+      fetch(`${API_URL}/tasks`, {
+        headers: {
+          Authorization: `Bearer ${token}`,
+        },
       })
-      .catch((error) => {
-        console.error("Ошибка загрузки задач:", error);
-      });
+        .then(async (response) => {
+          const data = await response.json();
+
+          if (!response.ok) {
+            throw new Error(data.error || "Не удалось загрузить задачи");
+          }
+
+          setTasks(data);
+        })
+        .catch((error) => {
+          console.error("Ошибка загрузки задач:", error);
+        });
+    }
   }, []);
+
+  useEffect(() => {
+    if (!notice) return;
+    const timer = window.setTimeout(() => setNotice(null), 5000);
+    return () => window.clearTimeout(timer);
+  }, [notice]);
+
+  function sendTaskNotification(type: TaskNotification) {
+    if (socketRef.current?.readyState === WebSocket.OPEN) {
+      socketRef.current.send(JSON.stringify({ type, username }));
+    }
+  }
 
   async function addTask(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -91,6 +128,7 @@ function Tasks() {
       setDue("");
       setSelectedClientId("");
       setIsAddOpen(false);
+      sendTaskNotification("taskNotification");
     } catch (error) {
       console.error("Ошибка запроса:", error);
     }
@@ -115,6 +153,7 @@ function Tasks() {
       setTasks((currentTasks) =>
         currentTasks.filter((task) => task.id !== taskId),
       );
+      sendTaskNotification("taskNotificationToDelete");
     } catch (error) {
       console.error("Ошибка запроса при удалении задачи:", error);
     }
@@ -141,6 +180,7 @@ function Tasks() {
       }
 
       setTasks((currentTasks) => currentTasks.map((item) => item.id === task.id ? data : item));
+      sendTaskNotification("taskNotificationToPatch");
     } catch (error) {
       console.error("Ошибка запроса при обновлении задачи:", error);
     }
@@ -196,6 +236,7 @@ function Tasks() {
       );
       setIsEditOpen(false);
       setEditingTaskId(null);
+      sendTaskNotification("taskNotificationToPatch");
     } catch (error) {
       console.error("Ошибка запроса при обновлении задачи:", error);
     }
@@ -213,6 +254,9 @@ function Tasks() {
 
   return (
     <section className="tasks-page">
+      <div role="status">
+        {notice && <div className="project-toast"><span aria-hidden="true">✓</span>{notice.content}</div>}
+      </div>
       <header className="list-heading">
         <div>
           <h1>Задачи</h1>

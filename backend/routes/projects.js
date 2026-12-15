@@ -5,9 +5,7 @@ const { myDataSource } = require('../db/app-data-source');
 const router = express.Router();
 router.get('/projects', authMiddleware, async (req, res) => {
     try {
-        const projects = await myDataSource.getRepository(Projects).find({
-            where: { userId: req.user.id }
-        });
+        const projects = await myDataSource.getRepository(Projects).find();
         res.json(projects);
     } catch (error) {
         console.error(error);
@@ -26,7 +24,7 @@ router.post('/projects', authMiddleware, async (req, res) => {
             due,
             progress,
             client: selectedClientId ? { id: Number(selectedClientId) } : null,
-            userId: req.user.id
+
         });
         const savedProject = await projectRepository.save(newProject);
         res.status(201).json({ savedProject });
@@ -40,7 +38,7 @@ router.delete('/projects/:id', authMiddleware, async (req, res) => {
     try {
         const projectRepository = myDataSource.getRepository(Projects);
         const project = await projectRepository.findOne({
-            where: { id: Number(req.params.id), userId: req.user.id }
+            where: { id: Number(req.params.id) }
         });
         if (!project) return res.status(404).json({ error: "Project not found" });
         await projectRepository.remove(project);
@@ -55,7 +53,7 @@ router.patch('/projects/:id', authMiddleware, async (req, res) => {
     try {
         const projectRepository = myDataSource.getRepository(Projects);
         const project = await projectRepository.findOne({
-            where: { id: Number(req.params.id), userId: req.user.id }
+            where: { id: Number(req.params.id) }
         });
         if (!project) return res.status(404).json({ error: "Project not found" });
         const { title, description, status, due, progress, client } = req.body;
