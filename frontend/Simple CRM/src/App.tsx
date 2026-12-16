@@ -1,10 +1,9 @@
-import { useUserList } from "./useUserList";
 import { API_URL } from './api';
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import "./App.css";
 import Login from "./login";
 import Register from "./register";
-import TeamMembers from "./TeamMembers";
+import Activity, { type ActivityRecord } from "./Activity";
 import Projects from "./Projects";
 import Tasks from "./Tasks";
 import Settings from "./Settings";
@@ -16,7 +15,7 @@ import DashboardIcon from "./DashboardIcon";
 import NorthstarScene from "./NorthstarScene";
 
 const pageNames = {
-  dashboard: "Обзор", team: "Команда", clients: "Клиенты", projects: "Проекты",
+  dashboard: "Обзор", activity: "Уведомления", clients: "Клиенты", projects: "Проекты",
   tasks: "Задачи", finance: "Финансы", settings: "Настройки",
 } as const;
 type Page = keyof typeof pageNames;
@@ -44,29 +43,14 @@ interface TaskSummary {
   completed: number;
 }
 
-function CreateTeamDialog({ onClose }: { onClose: () => void }) {
-  const dialog = useRef<HTMLDialogElement>(null);
-  const { users, failed } = useUserList("/users");
-
-  useEffect(() => {
-    const element = dialog.current!;
-    element.showModal();
-    return () => element.close();
-  }, []);
-
-  return (
-    <dialog ref={dialog} className="client-modal team-dialog" aria-labelledby="team-title"
-      onCancel={onClose}>
-      <div className="modal-header">
-        <div><h2 id="team-title">Создать команду</h2><p>Пользователи пространства</p></div>
-        <button type="button" className="close-button" aria-label="Закрыть" onClick={onClose}>×</button>
-      </div>
-      {failed ? <p role="alert">Не удалось загрузить пользователей.</p>
-        : users === null ? <p role="status">Загрузка пользователей…</p>
-          : users.length === 0 ? <p>Пользователи не найдены.</p>
-            : <ul className="team-users">{users.map(user => <li key={user.id}>{user.username}</li>)}</ul>}
-    </dialog>
-  );
+function getAction(type: string) {
+  if (type === "notification") return "Проект создан";
+  if (type === "notificationToPatch") return "Проект изменён";
+  if (type === "notificationToDelete") return "Проект удалён";
+  if (type === "taskNotification") return "Задача создана";
+  if (type === "taskNotificationToPatch") return "Задача изменена";
+  if (type === "taskNotificationToDelete") return "Задача удалена";
+  if (type === "AddedClient") return "Клиент добавлен";
 }
 
 function App() {
@@ -84,12 +68,13 @@ function App() {
   const [metricStates, setMetricStates] = useState<Partial<Record<Page, "ready" | "error">>>({});
   const [clients, setClients] = useState<Client[]>([]);
   const [projects, setProjects] = useState<ProjectSummary[]>([]);
-  const [taskSummary, setTaskSummary] = useState<TaskSummary>({ total: 0, active: 0, waiting: 0, completed: 0 });
+  const [taskSummary] = useState<TaskSummary>({ total: 0, active: 0, waiting: 0, completed: 0 });
   const [isLoggedIn, setIsLoggedIn] = useState(false);
   const [showRegister, setShowRegister] = useState(false);
   const [user, setUser] = useState<User | null>(null);
   const [currentPage, setCurrentPage] = useState<Page>("dashboard");
-  const [isTeamOpen, setIsTeamOpen] = useState(false);
+  const [activityStatus, setActivityStatus] = useState("loading");
+  const [events, setEvents] = useState<ActivityRecord[]>([]);
   const [isOpen, setIsOpen] = useState(false);
   const [name, setName] = useState("");
   const [company, setCompany] = useState("");
@@ -145,6 +130,26 @@ function App() {
     if (!token) return;
 
     loadClients();
+    let active = true;
+    async function getActivity() {
+      const token = localStorage.getItem("token");
+      try {
+        const response = await fetch(`${API_URL}/activity`, {
+          headers: { Authorization: `Bearer ${token}` },
+        });
+        if (!response.ok) throw new Error(`HTTP ${response.status}`);
+        const data = await response.json();
+        if (!active) return;
+        setEvents(current => [...current, ...data]);
+        setActivityStatus("ready");
+      } catch (error) {
+        if (!active) return;
+        console.error("Ошибка загрузки истории:", error);
+        setActivityStatus("error");
+      }
+    }
+
+    void getActivity();
 
     const socket = new WebSocket(
       'ws://localhost:3000?token=' + encodeURIComponent(token)
@@ -154,6 +159,11 @@ function App() {
     socket.onmessage = (event) => {
       const message = JSON.parse(event.data);
 
+      const action = getAction(message.type);
+      if (action) {
+        setEvents(current => [{ username: message.username, action }, ...current]);
+      }
+
       if (message.type === "AddedClient") {
         setNotice(message);
         loadClients();
@@ -161,12 +171,13 @@ function App() {
     };
 
     return () => {
+      active = false;
+      socket.onmessage = null;
       clientSocket.current = null;
       socket.close();
     };
   }, [isLoggedIn]);
 
- 
   function toggleTheme() {
     setTheme((current) => current === "dark" ? "light" : "dark");
   }
@@ -387,12 +398,12 @@ function App() {
             {pages.map(page => <option key={page} value={page}>{pageNames[page]}</option>)}
           </select>
           <div className="breadcrumb">
-            {currentPage === "team" ? <button className="team-workspace-link" onClick={() => setCurrentPage("dashboard")}>Рабочее пространство</button> : "Рабочее пространство"} <span>/</span> {pageNames[currentPage]}
+            Рабочее пространство <span>/</span> {pageNames[currentPage]}
           </div>
 
           <div className="header-actions">
             <ThemeToggle theme={theme} onToggle={toggleTheme} />
-            <button className="notification-button" aria-label="Уведомления"><DashboardIcon name="bell" /></button>
+            <button className="notification-button" onClick={() => setCurrentPage("activity")} aria-label="Уведомления"><DashboardIcon name="bell" /></button>
 
             <div className="header-user">
               <div className="header-avatar">{user?.username.charAt(0).toUpperCase()}</div>
@@ -404,6 +415,8 @@ function App() {
               onClick={() => {
                 setIsLoggedIn(false);
                 setUser(null);
+                setEvents([]);
+                setActivityStatus("loading");
                 setMetricStates({});
                 setClients([]);
                 setProjects([]);
@@ -421,8 +434,8 @@ function App() {
 
         {/* CONTENT */}
         <div key={currentPage} className="page-transition">
-          {currentPage === "team" ? (
-            <TeamMembers />
+          {currentPage === "activity" ? (
+            <Activity events={events} status={activityStatus} />
           ) : currentPage === "projects" ? (
             <Projects username={user.username} />
           ) : currentPage === "tasks" ? (
@@ -441,12 +454,11 @@ function App() {
                       <h1>Здравствуйте,<br />{user.username}</h1>
                       <div className="hero-actions">
                         <button type="button" onClick={() => setIsOpen(true)}><DashboardIcon name="plus" />Добавить клиента</button>
-                        <button type="button" onClick={() => setIsTeamOpen(true)}><DashboardIcon name="team" />Создать команду</button>
+                        <button type="button" onClick={() => setCurrentPage("activity")}><DashboardIcon name="activity" />История действий</button>
                       </div>
                     </div>
                     <NorthstarScene route />
                   </div>
-                  {isTeamOpen && <CreateTeamDialog onClose={() => setIsTeamOpen(false)} />}
                   <div className="workspace-metrics">
                     {metrics.map(({ page, label, value, detail }) => (
                       <button className="workspace-metric" key={page} onClick={() => setCurrentPage(page)}>

@@ -1,4 +1,5 @@
 const paths = {
+  activity: 'M3 11a9 9 0 1 1 2.4 7 M3 5v6h6 M12 7v5l3 2',
   dashboard: 'M3 3h7v7H3z M14 3h7v7h-7z M3 14h7v7H3z M14 14h7v7h-7z',
   clients: 'M4 20v-1a6 6 0 0 1 12 0v1 M14 8a4 4 0 1 1-8 0 4 4 0 0 1 8 0 M18 7h3 M18 11h3',
   team: 'M2 20a6 6 0 0 1 12 0 M12 8a4 4 0 1 1-8 0 4 4 0 0 1 8 0 M16 4a4 4 0 0 1 0 8 M17 15a5 5 0 0 1 5 5',
