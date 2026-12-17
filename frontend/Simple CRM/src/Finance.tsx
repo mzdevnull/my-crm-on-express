@@ -154,6 +154,12 @@ function Finance() {
             <div className="chart-scale"><span>$12k</span><span>$8k</span><span>$4k</span><span>$0</span></div>
             <div className="chart-plot">
               <div className="chart-guides"><i /><i /><i /><i /></div>
+              <svg className="finance-trend" viewBox="0 0 600 100" preserveAspectRatio="none" aria-hidden="true">
+                {(["revenue", "expenses"] as const).map(series => (
+                  <polyline key={series} className={series} pathLength="1" vectorEffect="non-scaling-stroke"
+                    points={months.map((month, i) => `${50 + i * 100},${100 - month[series]}`).join(" ")} />
+                ))}
+              </svg>
               {months.map((month) => (
                 <div className="chart-month" key={month.label}>
                   <div className="chart-bars"><span className="revenue-bar" style={{ height: `${month.revenue}%` }} /><span className="expenses-bar" style={{ height: `${month.expenses}%` }} /></div>

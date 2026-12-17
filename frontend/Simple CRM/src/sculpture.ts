@@ -64,7 +64,7 @@ export function mountSculpture(host: HTMLElement, create: () => Sculpture,
     // Authentication remains available on devices without WebGL.
     return;
   }
-  renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio, navigator.hardwareConcurrency <= 4 ? 1 : 1.5));
   host.appendChild(renderer.domElement);
   const scene = new THREE.Scene();
   const camera = new THREE.OrthographicCamera(-2, 2, 2, -2, 0.1, 20);
@@ -77,10 +77,27 @@ export function mountSculpture(host: HTMLElement, create: () => Sculpture,
   rim.position.set(3, 2, -3);
   scene.add(key, rim);
 
+  // Satellites share a single geometry and orbit independently of the CRM sculpture.
+  const sphere = new THREE.SphereGeometry(1, 24, 16);
+  const satellites = [0x76ecff, 0xf486d9, 0x9181ff].map((color, i) => {
+    const moon = new THREE.Mesh(sphere, new THREE.MeshStandardMaterial({
+      color, metalness: 0.32, roughness: 0.22, emissive: color, emissiveIntensity: 0.12,
+    }));
+    moon.scale.setScalar(0.055 + i * 0.035);
+    scene.add(moon);
+    return moon;
+  });
+
   const motion = window.matchMedia('(prefers-reduced-motion: reduce)');
   const start = performance.now();
   function draw() {
-    animate(motion.matches ? stillTime : (performance.now() - start) / 1000);
+    const seconds = motion.matches ? stillTime : (performance.now() - start) / 1000;
+    animate(seconds);
+    satellites.forEach((moon, index) => {
+      const phase = seconds * 0.16 + index * 2.094;
+      moon.position.set(Math.cos(phase) * widthRadius * 0.9,
+        Math.sin(phase + 0.5) * heightRadius * 0.72, Math.sin(phase) * 1.4);
+    });
     renderer.render(scene, camera);
   }
   function resize() {
@@ -96,10 +113,18 @@ export function mountSculpture(host: HTMLElement, create: () => Sculpture,
     camera.updateProjectionMatrix();
     draw();
   }
+  let visible = true, last = 0;
+  const interval = 1000 / (navigator.hardwareConcurrency <= 4 ? 20 : 36);
+  function frame() {
+    const now = performance.now();
+    if (now - last >= interval) { last = now; draw(); }
+  }
   function updateMotion() {
-    renderer.setAnimationLoop(motion.matches ? null : draw);
+    renderer.setAnimationLoop(motion.matches || !visible ? null : frame);
     draw();
   }
+  const visibility = new IntersectionObserver(([entry]) => { visible = entry.isIntersecting; updateMotion(); });
+  visibility.observe(host);
   const observer = new ResizeObserver(resize);
   observer.observe(host);
   resize();
@@ -108,8 +133,11 @@ export function mountSculpture(host: HTMLElement, create: () => Sculpture,
   return () => {
     motion.removeEventListener('change', updateMotion);
     observer.disconnect();
+    visibility.disconnect();
     renderer.setAnimationLoop(null);
     dispose();
+    sphere.dispose();
+    satellites.forEach(moon => moon.material.dispose());
     renderer.dispose();
     renderer.domElement.remove();
   };

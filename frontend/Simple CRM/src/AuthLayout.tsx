@@ -1,5 +1,5 @@
+import { BlackHole } from './Cosmos';
 import type { ReactNode } from 'react';
-import NorthstarScene from './NorthstarScene';
 import ThemeToggle, { type Theme } from './ThemeToggle';
 import './auth.css';
 
@@ -24,7 +24,7 @@ export default function AuthLayout({ theme, onToggleTheme, title, description, c
         </div>
       </section>
       <aside className="auth-art">
-        <NorthstarScene />
+        <BlackHole />
         <p>Клиенты, проекты и команда в одном месте</p>
       </aside>
     </main>

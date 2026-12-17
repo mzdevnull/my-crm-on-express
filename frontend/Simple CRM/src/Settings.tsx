@@ -1,3 +1,4 @@
+import DashboardIcon from "./DashboardIcon";
 import { useState } from "react";
 import "./Settings.css";
 import type { Theme } from "./ThemeToggle";
@@ -79,7 +80,7 @@ return (
       <form className="settings-form" onSubmit={save}>
         <section className="settings-section">
           <div className="settings-section-heading">
-            <span className="settings-section-icon">👤</span>
+            <span className="settings-section-icon"><DashboardIcon name="clients" /></span>
             <div>
               <h2>Профиль</h2>
             </div>
@@ -110,7 +111,7 @@ return (
 
         <section className="settings-section">
           <div className="settings-section-heading">
-            <span className="settings-section-icon">🏢</span>
+            <span className="settings-section-icon"><DashboardIcon name="projects" /></span>
             <div>
               <h2>Рабочее пространство</h2>
             </div>
@@ -133,7 +134,7 @@ return (
 
         <section className="settings-section">
           <div className="settings-section-heading">
-            <span className="settings-section-icon">🎨</span>
+            <span className="settings-section-icon"><DashboardIcon name="settings" /></span>
             <div>
               <h2>Оформление</h2>
             </div>
@@ -159,7 +160,7 @@ return (
 
         <section className="settings-section">
           <div className="settings-section-heading">
-            <span className="settings-section-icon">✉️</span>
+            <span className="settings-section-icon"><DashboardIcon name="bell" /></span>
             <div>
               <h2>Почтовые аккаунты</h2>
             </div>

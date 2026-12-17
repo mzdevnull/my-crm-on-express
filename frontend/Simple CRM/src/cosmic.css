@@ -1,0 +1,384 @@
+/* Northstar — monochrome surfaces and type */
+html[data-theme] {
+  --cg-obsidian: #000;
+  --cg-text: #fff;
+  --cg-muted: #a1a1a1;
+  --cg-line: rgba(255,255,255,.08);
+  --glass: rgba(255,255,255,.035);
+  --glint: inset 0 1px 0 #ffffff09, inset 0 0 32px #ffffff02;
+  --veil: linear-gradient(118deg,#ffffff06,transparent 46%);
+  --cg-panel: var(--glass);
+  --cg-shadow: none;
+  --theme-bg: #000;
+  --theme-surface: #ffffff09;
+  --theme-surface-raised: #ffffff10;
+  --theme-input: #0004;
+  --accent-ink: #eaeaea;
+  --danger-ink: #ddd;
+  --card-base: #111;
+  --section-rgb: 220,220,220;
+  --theme-text: var(--cg-text);
+  --theme-text-secondary: var(--cg-muted);
+  --theme-text-muted: #999;
+  --theme-border: var(--cg-line);
+  --space: clamp(24px, 3.6vw, 68px);
+  color-scheme: dark;
+  background: #000;
+}
+/* Confine colour correction to legacy controls, keeping the sky and WebGL
+   canvas out of a full-screen filter pass. */
+html[data-theme] #root :is(input[type=range],.project-tag,.task-status-tag,.finance-status,
+  .finance-category,.settings-section-icon,.tasks-summary-icon,.finance-metric-icon,
+  .empty-icon,.tasks-empty-icon,.edit-modal-icon,.settings-avatar,.profile-avatar,
+  .finance-card,.tasks-table,.clients-table,.project-card,.settings-section,.settings-account-chip,
+  .client-modal,.tasks-modal,.notification-button,.project-stat-card,.finance-metric,.finance-period,.theme-toggle-icon) {
+  filter: grayscale(1);
+}
+/* Silver glass under the light preference, with a continuous black sky. */
+html[data-theme=light] #root :is(.workspace-metric,.workspace-shortcuts,.orbit-chart,
+  .activity-panel,.clients-panel,.project-card,.project-stat-card,.tasks-panel,
+  .tasks-summary article,.finance-metric,.finance-card,.settings-section,.settings-account-chip,
+  .auth-sheet,.client-modal,.tasks-modal,.finance-inline-form) {
+  --glass:rgba(245,245,245,.74);
+  --theme-text:var(--cg-text);
+  --theme-text-secondary:var(--cg-muted);
+  --theme-border:var(--cg-line);
+  color:var(--cg-text);
+  --cg-obsidian:#f7f7f7;
+  --cg-panel:var(--glass);
+  --cg-text:#121212;
+  --cg-muted:#444;
+  --auth-link:var(--cg-text);
+  --auth-error:var(--cg-text);
+  --cg-line:#00000018;
+  --theme-bg:#f7f7f7;
+  --theme-surface:#ffffff42;
+  --theme-surface-raised:#eee;
+  --theme-input:#ffffff70;
+  --accent-ink:#222;
+  --danger-ink:#333;
+  --theme-text-muted:#636363;
+  --section-rgb:50,50,50;
+  color-scheme:light;
+}
+html[data-theme] body,html[data-theme] #root :is(.dashboard,.auth-page) {
+  background:var(--theme-bg);
+  color:var(--cg-text);
+  margin:0;
+  border:0;
+  border-radius:0;
+  box-shadow:none;
+  font-family:-apple-system,BlinkMacSystemFont,"Inter","Segoe UI",system-ui,sans-serif;
+  letter-spacing:-.012em;
+  -webkit-font-smoothing:antialiased;
+  min-height:100dvh;
+}
+html[data-theme] #root :is(.dashboard,.auth-page) {background:transparent;overflow:clip;--dash-ink:var(--cg-text);--dash-tint:var(--theme-surface-raised)}
+html[data-theme] #root :is(.dashboard,.auth-page,.workspace-hero,.workspace-metric,.workspace-shortcuts button,.project-card)::before,
+html[data-theme] #root :is(.workspace-hero,.workspace-metric,.workspace-shortcuts button,.project-card)::after {content:none}
+html[data-theme] #root :focus-visible {outline:2px solid var(--cg-muted);outline-offset:3px}
+::selection {background:#777;color:white}
+* {scrollbar-color:#555 transparent}
+*::-webkit-scrollbar-thumb {background:#555;border:2px solid var(--theme-bg)}
+/* Navigation */
+html[data-theme] #root .dashboard-sidebar {
+  position:sticky;top:0;height:100dvh;overflow-y:auto;
+  width:clamp(210px,17vw,268px);min-width:0;flex-shrink:0;
+  padding:32px 18px 24px;margin:0;
+  background:var(--veil),#ffffff06;border:0;border-right:1px solid #ffffff1a;border-radius:0;
+  box-shadow:var(--glint);backdrop-filter:blur(.65px);
+}
+html[data-theme] #root .dashboard-logo {color:white;font-size:17px;font-weight:600;letter-spacing:-.045em;gap:10px;margin:0 6px 40px}
+html[data-theme] #root :is(.logo-icon,.auth-brand span) {
+  background:url("./assets/northstar.svg") center/contain no-repeat;box-shadow:none;
+  color:transparent;width:30px;height:30px;border-radius:7px;flex-shrink:0;
+}
+html[data-theme] #root .workspace-selector {background:none;border:none;padding:0 8px 26px;margin:0 0 24px;gap:10px;border-bottom:1px solid #222;border-radius:0}
+html[data-theme] #root .dashboard-sidebar strong {color:#eee;font-size:13px;font-weight:540}
+html[data-theme] #root .dashboard-sidebar small {color:#999;font-size:11px}
+html[data-theme] #root .sidebar-nav {gap:4px}
+html[data-theme] #root .sidebar-link {
+  background:none;border:0;border-radius:9px;color:#a6a6a6;
+  font-size:14px;min-height:44px;padding:0 14px;gap:13px;font-weight:450;
+  box-shadow:none;transition:background .32s,color .32s,box-shadow .32s;transform:none;
+}
+html[data-theme] #root .sidebar-link svg {width:18px;height:18px;stroke-width:1.55;color:inherit}
+html[data-theme] #root .sidebar-link:hover{background:#ffffff0d;color:white}
+html[data-theme] #root .sidebar-link.active {background:#ffffff14;color:#fff;box-shadow:inset 0 0 0 1px #ffffff14,inset 0 1px #ffffff12}
+html[data-theme] #root .sidebar-profile {padding:20px 8px 0;border-color:#222}
+html[data-theme] #root :is(.profile-avatar,.workspace-icon,.header-avatar,.settings-avatar,.settings-account-avatar,.activity-icon,.project-client-avatar,.tasks-client-avatar,.client-avatar) {
+  background:#202020;color:#eee;border:1px solid #333;box-shadow:none;border-radius:50%;font-weight:500;
+}
+html[data-theme] #root .workspace-icon {border-radius:8px;background:#111;width:31px;height:31px}
+html[data-theme] #root .dashboard-header {height:76px;padding:0 var(--space);background:#ffffff05;backdrop-filter:blur(.7px);border-bottom:1px solid var(--cg-line);box-shadow:none}
+html[data-theme] #root .breadcrumb {font-size:13px;color:var(--cg-muted)}
+html[data-theme] #root .header-actions {gap:14px}
+html[data-theme] #root .header-user {font-size:13px;gap:9px}
+html[data-theme] #root :is(.header-actions,.auth-theme-toggle) button {background:none;color:var(--cg-muted);border:0;box-shadow:none;font-weight:500;font-size:13px}
+html[data-theme] #root :is(.header-actions,.auth-theme-toggle) button:hover {color:var(--cg-text);background:var(--theme-surface-raised)}
+html[data-theme] #root .notification-button::after {background:var(--cg-text);box-shadow:none}
+html[data-theme] #root .page-transition {animation:appear .38s cubic-bezier(.2,.6,.35,1)}
+@keyframes appear {from{opacity:0;translate:0 5px}}
+html[data-theme] #root .page-transition > :is(section,main){max-width:1550px;margin:auto;padding:var(--space);min-width:0}
+/* The planet is the only illustrated surface. */
+html[data-theme] #root .dashboard-content:has(.workspace-hero){
+  display:grid;grid-template-columns:minmax(0,2fr) minmax(210px,1fr);
+  gap:20px;padding-top:0;
+}
+html[data-theme] #root .workspace-hero {
+  isolation:isolate;grid-column:1/-1;position:relative;display:flex;align-items:center;
+  min-height:clamp(320px,26vw,450px);border:0;border-radius:0;box-shadow:none;
+  overflow:hidden;background:transparent;margin:0 calc(-1 * var(--space));padding:0 var(--space);
+}
+.hero-orbit {position:absolute;inset:0 0 0 39%;pointer-events:none;display:grid;place-items:center}
+.black-hole {display:block;width:100%;height:auto;transform:rotate(0deg);transition:translate 1.8s cubic-bezier(.18,.7,.25,1);pointer-events:none}
+.hero-orbit .black-hole {width:98%;max-width:885px}
+html[data-theme] #root .hero-copy {padding:36px 0;max-width:52%;position:relative;z-index:1}
+.hero-date {font-size:13px;letter-spacing:.015em;color:#aaa}
+.hero-date::first-letter {text-transform:uppercase}
+html[data-theme] #root .hero-copy h1 {
+  margin:18px 0 32px;font-size:clamp(36px,4vw,70px);font-weight:520;
+  line-height:1.04;letter-spacing:-.055em;color:white;-webkit-text-fill-color:currentColor;background:none;
+}
+.hero-copy h1 span {color:#aaa}
+html[data-theme] #root .hero-actions {gap:12px}
+html[data-theme] #root .hero-actions button {color:#eee;border:1px solid #ffffff26;background:#171717b8;backdrop-filter:blur(12px);min-height:42px;padding:0 18px;font-size:13px;font-weight:530;border-radius:22px;gap:8px}
+.hero-actions svg {width:17px;height:17px}
+html[data-theme] #root .workspace-metrics {grid-column:1/-1;gap:18px;grid-template-columns:repeat(3,minmax(0,1fr))}
+html[data-theme] #root :is(.workspace-metric,.orbit-chart,.workspace-shortcuts,.project-card,.project-stat-card,.tasks-summary article,.finance-metric,.finance-card,.tasks-panel,.clients-panel,.settings-section,.activity-panel,.settings-account-chip) {
+  background:var(--veil),var(--cg-panel);color:var(--cg-text);border:1px solid var(--cg-line);
+  border-radius:20px;box-shadow:var(--glint);backdrop-filter:blur(.55px);min-width:0;
+  animation:glass-rise .6s cubic-bezier(.16,.76,.32,1) backwards;
+  transition:background-color .3s,border-color .3s,transform .35s,box-shadow .35s;
+}
+html[data-theme] #root .workspace-metric {padding:22px 24px;gap:12px;display:grid;grid-template-columns:1fr auto;align-items:center;min-height:158px}
+@keyframes glass-rise {from{translate:0 10px}}
+html[data-theme] #root :is(.workspace-metric,.finance-metric,.project-card,.project-stat-card,.tasks-summary article):nth-child(2){animation-delay:.06s}
+html[data-theme] #root :is(.workspace-metric,.finance-metric,.project-card,.project-stat-card,.tasks-summary article):nth-child(3){animation-delay:.12s}
+@media (hover:hover) {
+  html[data-theme] #root :is(.workspace-metric,.project-card,.project-stat-card,.tasks-summary article,.finance-metric):hover {
+    transform:translateY(-3px);border-color:#aaa6;box-shadow:var(--glint),inset 0 0 0 200px #ffffff07,0 14px 28px #0003;
+  }
+}
+html[data-theme] #root .sidebar-link svg {transition:translate .32s}
+html[data-theme] #root .sidebar-link:is(:hover,.active) svg {translate:2px 0}
+html[data-theme] #root .finance-nav a {transition:color .25s,background-color .25s,box-shadow .25s}
+html[data-theme] #root .workspace-metric strong {font-weight:500;font-size:38px;letter-spacing:-.05em;background:none;-webkit-text-fill-color:currentColor}
+.workspace-metric :is(strong,small){grid-column:1/-1}
+.workspace-metric>svg {transform:rotate(-45deg);color:var(--cg-muted);width:16px}
+html[data-theme] #root .metric-name {font-size:15px;gap:10px;font-weight:510}
+html[data-theme] #root .metric-name svg {color:var(--cg-muted);padding:0;background:none;stroke-width:1.5}
+html[data-theme] #root .workspace-metric small {font-size:13px;color:var(--cg-muted)}
+html[data-theme] #root .workspace-shortcuts {grid-column:2;grid-row:auto;display:grid;grid-template-columns:1fr;padding:0 24px;gap:0}
+html[data-theme] #root .workspace-shortcuts button {padding:0;min-height:78px;gap:12px;background:none;color:var(--cg-text);border:0;border-radius:0;box-shadow:none;font-size:14px;font-weight:500;transform:none}
+html[data-theme] #root .workspace-shortcuts button+button {border-top:1px solid var(--cg-line)}
+.workspace-shortcuts svg {color:var(--cg-muted)}
+.workspace-shortcuts svg:last-child{transition:translate .24s}
+.workspace-shortcuts button:hover svg:last-child{translate:4px 0}
+.orbit-chart {padding:22px 26px}
+.orbit-chart :is(header,footer) {display:flex;justify-content:space-between;align-items:center;color:var(--cg-muted);font-size:12px}
+.orbit-chart h2 {margin:0;font-size:18px;font-weight:550;letter-spacing:-.03em}
+.orbit-chart p {font-size:13px;margin:6px 0 16px}
+.orbit-chart svg {width:100%;height:88px;overflow:visible}
+.orbit-chart .trail {stroke-width:1.5;stroke:var(--cg-text)}
+.trail,.finance-trend polyline {stroke-dasharray:1;animation:draw 1.1s ease-out}
+@keyframes draw {from{stroke-dashoffset:1}}
+/* Workspace pages */
+html[data-theme] #root :is(.projects-welcome,.dashboard .list-heading,.finance-heading,.settings-heading,.activity-page>h1){margin:0 0 32px;align-items:center;gap:16px;flex-wrap:wrap}
+html[data-theme] #root :is(.projects-welcome,.list-heading,.finance-heading,.settings-heading,.activity-page) h1 {
+  font-size:clamp(28px,2.7vw,46px);letter-spacing:-.05em;font-weight:540;line-height:1.14;
+}
+html[data-theme] #root :is(.projects-grid,.projects-stats,.finance-metrics,.finance-lower-grid,.tasks-summary){gap:18px;margin-bottom:28px}
+html[data-theme] #root :is(.project-card,.project-stat-card,.finance-card,.finance-metric,.settings-section,.tasks-summary article){padding:24px}
+html[data-theme] #root :is(.project-card,.finance-card,.tasks-panel,.settings-section,.clients-panel) :is(h2,h3){font-weight:550;letter-spacing:-.028em}
+html[data-theme] #root :is(.project-stat-card,.tasks-summary article,.finance-metric) strong{font-weight:500;letter-spacing:-.045em;font-size:clamp(24px,2.2vw,36px)}
+html[data-theme] #root :is(.finance-nav,.finance-inline-form,.details-progress-card,.edit-form-section,.project-progress-input,.project-client-selected,.tasks-client-selected){background:var(--theme-surface);box-shadow:none;border-color:var(--cg-line);backdrop-filter:none}
+html[data-theme] #root :is(.project-progress-track,.details-progress-track){background:#8883}
+html[data-theme] #root :is(.project-progress-track,.details-progress-track) span{background:var(--cg-text);opacity:.85}
+html[data-theme] #root :is(.project-tag,.project-client-chip,.finance-status,.finance-category,.task-status-tag,.finance-period,.settings-section-icon,.tasks-summary-icon,.finance-metric-icon,.empty-icon,.tasks-empty-icon,.table-count,.tasks-total-count,.finance-nav a.active,.finance-nav a:hover){
+  background:var(--theme-surface-raised);color:var(--cg-text);border:1px solid var(--cg-line);box-shadow:none;
+}
+html[data-theme] #root :is(.project-tag-dot,.settings-status-dot,.period-dot,.settings-online-dot) {background:currentColor;box-shadow:none}
+html[data-theme] #root :is(.clients-table,.tasks-table,.finance-table) th {padding-block:16px;background:var(--theme-surface);font-size:12px;font-weight:500;color:var(--cg-muted);letter-spacing:0;text-transform:none}
+html[data-theme] #root :is(.clients-table,.tasks-table,.finance-table) td {padding-block:18px;font-size:13px;transition:background .18s}
+html[data-theme] #root tbody tr:hover td {background:#8881}
+html[data-theme] #root .finance-table-card{padding:0;overflow:hidden}
+.finance-trend {position:absolute;inset:auto 0 22px;width:100%;height:155px;pointer-events:none;z-index:2;overflow:visible}
+.finance-trend polyline{fill:none;stroke-width:1.3;stroke-linejoin:round;stroke:var(--cg-text)}
+.finance-trend .revenue{translate:-9.5px 0}
+.finance-trend .expenses{translate:9.5px 0;stroke:#888}
+html[data-theme] #root :is(.expenses-bar,.legend-expenses){background:#636363}
+html[data-theme] #root :is(.revenue-bar,.legend-revenue){background:var(--cg-text)}
+.chart-bars{opacity:.45}
+/* Fields and controls */
+html[data-theme] #root :where(.dashboard,.auth-page) :where(button){box-shadow:none}
+html[data-theme] #root :is(.theme-toggle,.notification-button,.logout-button,.projects-filter,.tasks-filter-button,.details-secondary-button,.tasks-cancel-button,.settings-secondary-button,.finance-delete-button,.row-actions button,.close-button,.tasks-modal-close){
+  color:var(--cg-text);border:1px solid var(--cg-line);background:var(--theme-surface-raised);border-radius:9px;box-shadow:none;
+}
+html[data-theme] #root :is(.add-client-button,.modal-submit,.auth-submit,.hero-actions button:first-child,.tasks-add-button,.tasks-save-button,.settings-save-button,.finance-add-button,.details-primary-button) {
+  color:var(--theme-bg);background:var(--cg-text);border:0;border-radius:22px;font-size:13px;
+  min-height:40px;padding-inline:19px;font-weight:580;transition:opacity .2s,transform .2s;
+}
+html[data-theme] #root .hero-actions button:first-child{color:#090909;background:white}
+html[data-theme] #root :is(.add-client-button,.modal-submit,.auth-submit,.hero-actions button,.tasks-add-button,.tasks-save-button,.settings-save-button,.finance-add-button,.details-primary-button):hover{opacity:.84;transform:translateY(-1px);filter:none}
+html[data-theme] #root :is(input:not([type=checkbox],[type=range],[type=file]),select,textarea){
+  border:1px solid var(--cg-line);background:var(--theme-input);border-radius:10px;color:var(--cg-text);box-shadow:none;transition:border-color .2s;
+}
+html[data-theme] #root :is(input,textarea,select):focus{border-color:#888;box-shadow:0 0 0 3px #8882}
+html[data-theme] #root :is(input[type=checkbox],input[type=range]){accent-color:var(--cg-text)}
+html[data-theme] #root :is(.modal-overlay,.tasks-modal-backdrop){background:#0009;backdrop-filter:blur(3px)}
+html[data-theme] #root :is(.client-modal,.tasks-modal){
+  background:var(--veil),var(--glass);border:1px solid var(--cg-line);box-shadow:var(--glint),0 20px 70px #0007;backdrop-filter:blur(14px);
+  border-radius:21px;animation:unfold .36s cubic-bezier(.2,.8,.2,1);
+}
+html[data-theme] #root :is(.project-toast,.finance-error,.settings-mail-message,.tasks-error,.tasks-form-error){
+  color:var(--cg-text);background:#151515ef;backdrop-filter:blur(10px);box-shadow:0 8px 26px #0003;border:1px solid var(--cg-line);
+}
+html[data-theme] #root .project-toast span{color:var(--theme-bg);background:var(--cg-text)}
+@keyframes unfold {from {scale:.965;translate:0 12px}}
+/* Activity */
+.activity-page .activity-tools {padding:22px 26px;gap:14px}
+.activity-tools strong {font-weight:550}
+.activity-tools input{min-height:38px}
+.activity-page .activity-row {
+  grid-template-columns:22px 38px minmax(0,1fr) auto;gap:18px;position:relative;
+  margin:0 26px;padding:20px 0;animation:appear .34s ease-out;border-bottom:0;
+}
+.activity-row::before {content:"";position:absolute;top:50%;height:100%;left:10px;border-left:1px solid var(--cg-line)}
+.activity-row:last-of-type::before{display:none}
+.timeline-node{position:relative;display:grid;place-items:center;width:22px;height:34px;background:var(--cg-panel);color:var(--cg-muted)}
+.timeline-node svg {width:17px}
+.activity-row .activity-icon {width:38px;height:38px;font-size:12px}
+.activity-row strong{font-weight:550}
+.activity-row :is(time,.undated){font-size:12px;color:var(--cg-muted);font-variant-numeric:tabular-nums}
+/* Entry */
+html[data-theme] #root .auth-page {--auth-link:var(--cg-text);--auth-error:var(--cg-text);--auth-caption:var(--cg-muted)}
+html[data-theme] #root .auth-entry{background:transparent}
+html[data-theme] #root .auth-sheet{width:min(100%,444px);padding:clamp(20px,3vw,40px);border:1px solid var(--cg-line);border-radius:26px;background:var(--veil),var(--glass);box-shadow:var(--glint);backdrop-filter:blur(.8px);animation:appear .55s ease-out}
+html[data-theme] #root .auth-brand {gap:10px;letter-spacing:-.03em;font-size:18px;font-weight:580;margin-bottom:48px}
+html[data-theme] #root .auth-sheet h1{font-size:clamp(30px,2.7vw,42px);font-weight:540;letter-spacing:-.05em}
+html[data-theme] #root .auth-field{margin:0 0 20px}
+html[data-theme] #root .auth-field input{min-height:47px;background:var(--cg-panel)}
+html[data-theme] #root .auth-submit{min-height:46px;font-size:15px}
+html[data-theme] #root .auth-art{position:relative;overflow:hidden;background:transparent;padding:0}
+.auth-art .black-hole{width:96%;max-width:1260px}
+html[data-theme] #root .auth-art p{position:absolute;bottom:6%;color:#888;font-size:13px;font-weight:400}
+html[data-theme] #root .auth-theme-toggle{z-index:2}
+html[data-theme] #root .auth-theme-toggle button{color:#ddd;background:#111b}
+@media(max-width:1050px){
+  html[data-theme] #root .dashboard-sidebar{width:193px;padding-inline:10px}
+  html[data-theme] #root .workspace-metric{padding:18px}
+  html[data-theme] #root .hero-copy{max-width:50%}
+  html[data-theme] #root .hero-copy h1{font-size:clamp(29px,3.8vw,40px)}
+  html[data-theme] #root .hero-actions button {font-size:12px;padding:0 12px}
+}
+@media(max-width:800px){
+  html[data-theme]{--space:20px}
+  html[data-theme] #root .dashboard-header {height:64px;gap:8px}
+  html[data-theme] #root .header-actions{gap:6px}
+  html[data-theme] #root .dashboard-content:has(.workspace-hero){grid-template-columns: minmax(0,1fr);gap:14px}
+  html[data-theme] #root .workspace-shortcuts{grid-column:1;grid-template-columns:1fr 1fr;gap:18px}
+  html[data-theme] #root .workspace-shortcuts button{min-height:62px;border:0;font-size:13px;gap:8px}
+  html[data-theme] #root .workspace-hero{min-height:280px}
+  html[data-theme] #root .workspace-metrics{gap:12px}
+  html[data-theme] #root .auth-theme-toggle button {color:var(--cg-text);background:var(--cg-panel)}
+}
+@media(max-width:600px){
+  html[data-theme]{--space:16px}
+  html[data-theme] #root .dashboard-header {padding:0 10px}
+  html[data-theme] #root .workspace-hero{min-height:280px;align-items:flex-end}
+  .hero-orbit{inset:0 -16% 26% 32%;mask-image:linear-gradient(to right,transparent 7%,black 58%)}
+  html[data-theme] #root .hero-copy{max-width:100%;padding:42px 0 26px;width:100%}
+  html[data-theme] #root .hero-copy h1{font-size:clamp(26px,7vw,37px);margin:18px 0 40px;max-width:80%}
+  .hero-date{font-size:11px}
+  html[data-theme] #root .hero-actions{gap:8px}
+  html[data-theme] #root .hero-actions button{padding:0 11px;gap:4px}
+  html[data-theme] #root .workspace-metrics{grid-template-columns:1fr;gap:10px}
+  html[data-theme] #root .workspace-metric{min-height:96px;grid-template-columns:1fr auto;gap:6px}
+  html[data-theme] #root .workspace-metric strong{grid-row:1/3;grid-column:2;font-size:30px}
+  html[data-theme] #root .workspace-metric small{grid-column:1}
+  .workspace-metric>svg{display:none}
+  .orbit-chart,html[data-theme] #root :is(.project-card,.project-stat-card,.tasks-summary article,.finance-metric,.settings-section,.finance-chart-card){padding:17px}
+  html[data-theme] #root :is(.projects-stats,.tasks-summary,.finance-metrics){gap:10px}
+  html[data-theme] #root :is(.list-heading,.projects-welcome,.finance-heading,.settings-heading,.activity-page>h1){align-items:flex-start;margin:12px 0 20px}
+  html[data-theme] #root .workspace-shortcuts{padding-inline:13px}
+  .activity-page .activity-row{margin:0 14px;gap:9px;grid-template-columns:22px 38px minmax(0,1fr) auto}
+  .activity-page .activity-tools{padding:16px}
+  .activity-row :is(time,.undated){font-size:11px}
+}
+@media(max-width:365px){
+  html[data-theme] #root .workspace-shortcuts{grid-template-columns:1fr;gap:0}
+  html[data-theme] #root .hero-actions button svg{display:none}
+  html[data-theme] #root .hero-actions button{padding:0 9px}
+}
+@media(prefers-reduced-motion:reduce){
+  #root *,#root *::before,#root *::after{animation:none!important;transition:none!important}
+}
+html[data-theme] #root :is(.project-view,.theme-toggle-icon,.project-more,.tasks-filter-button,.project-due,.close-button,.tasks-modal-close){color:var(--cg-muted)}
+html[data-theme] #root :is(.project-view,.project-more,.close-button,.tasks-modal-close):hover{color:var(--cg-text)}
+html[data-theme] #root .hero-actions button:first-child{min-height:42px}
+@media(max-width:600px){
+  html[data-theme] #root .hero-actions button:first-child{font-size:12px;padding:0 10px}
+  .hero-orbit{inset:0 -10% 27% 33%}
+}
+/* Only the black hole canvas moves; keep its projection independent of drawing resolution. */
+.hero-orbit { grid-template-columns: minmax(0,1fr); overflow: clip; }
+.black-hole { aspect-ratio: 9 / 4; }
+.black-hole:not([data-ready]) { opacity:0 }
+.black-hole[data-ready] { animation: black-hole-arrive 1.65s cubic-bezier(.22,.62,.22,1) both }
+@keyframes black-hole-arrive {
+  from { opacity:0; transform:rotate(-2deg) scale(.958) }
+  to { opacity:1; transform:rotate(0deg) scale(1) }
+}
+
+#root {isolation:isolate}
+.starfield {
+  position:fixed;inset:0;z-index:-1;overflow:hidden;pointer-events:none;
+  background:radial-gradient(ellipse at 70% 30%,#ffffff07,transparent 45%),#000;
+}
+.starfield canvas {
+  position:absolute;inset:-40px;width:calc(100% + 80px);height:calc(100% + 80px);
+  transition:translate 1.6s cubic-bezier(.18,.62,.24,1);
+  animation:stellar-drift 105s ease-in-out infinite alternate;
+}
+.starfield canvas+canvas {animation-duration:64s;animation-direction:alternate-reverse}
+.starfield i {
+  position:absolute;width:1.6px;height:1.6px;border-radius:50%;
+  background:#fff;box-shadow:0 0 5px #fff9;animation:twinkle ease-in-out infinite;
+}
+.starfield::before,.starfield::after {
+  content:"";position:absolute;top:8%;left:77%;width:112px;height:1px;opacity:0;
+  background:linear-gradient(90deg,transparent,#fff);
+  animation:meteor 34s linear 12s infinite;
+}
+.starfield::after {top:38%;left:31%;animation-duration:51s;animation-delay:31s}
+@keyframes twinkle {0%,100%{opacity:.12}50%{opacity:.85}}
+@keyframes stellar-drift {from{transform:translate(-23px,-10px)}to{transform:translate(23px,15px)}}
+@keyframes meteor {
+  0% {transform:rotate(149deg) translateX(0) scaleX(.1);opacity:0}
+  1% {opacity:.6}
+  3%,100% {transform:rotate(149deg) translateX(290px) scaleX(1);opacity:0}
+}
+html[data-theme] #root select option {background:var(--theme-bg);color:var(--cg-text)}
+html[data-theme] #root :is(.tasks-modal-header,.tasks-modal-actions,.edit-modal-heading,.edit-modal-footer,.modal-header,.activity-tools,.tasks-panel-heading) {
+  background:transparent;border-color:var(--cg-line);
+}
+html[data-theme] #root .finance-nav {background:var(--glass);box-shadow:var(--glint);backdrop-filter:blur(.6px)}
+@media(prefers-reduced-motion:reduce) {
+  .starfield i {opacity:.4}
+  .starfield canvas {translate:none!important}
+  html[data-theme] #root :is(.workspace-metric,.project-card,.project-stat-card,.tasks-summary article,.finance-metric):hover {transform:none}
+}
+
+
+/* Avoid resampling every panel when the compositor misses frames. */
+html[data-theme] #root:has(.starfield[data-compact]) :is(.dashboard-sidebar,.dashboard-header,
+  .workspace-metric,.workspace-shortcuts,.orbit-chart,.activity-panel,.clients-panel,
+  .project-card,.project-stat-card,.tasks-panel,.tasks-summary article,.finance-metric,
+  .finance-card,.settings-section,.settings-account-chip,.auth-sheet,.finance-nav,.hero-actions button) {
+  backdrop-filter:none;
+}
+.starfield[data-compact] canvas:first-child {animation:none}
+.starfield[data-compact] i:nth-of-type(n+7) {display:none}
+html[data-theme] #root .orbit-chart circle {fill:var(--cg-text)}
+html[data-theme] #root .sidebar-link.active {animation:none}

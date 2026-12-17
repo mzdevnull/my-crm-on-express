@@ -1,3 +1,5 @@
+import { BlackHole } from "./Cosmos";
+import OrbitStats, { ArrivalClock } from "./OrbitStats";
 import { API_URL } from './api';
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import "./App.css";
@@ -12,7 +14,6 @@ import ThemeToggle, { type Theme } from "./ThemeToggle";
 import "./theme.css";
 import "./Dashboard.css";
 import DashboardIcon from "./DashboardIcon";
-import NorthstarScene from "./NorthstarScene";
 
 const pageNames = {
   dashboard: "Обзор", activity: "Уведомления", clients: "Клиенты", projects: "Проекты",
@@ -342,13 +343,14 @@ function App() {
   ] as const;
 
   return (
-    <div className="dashboard">
+    <div className="dashboard" data-section={currentPage}>
+      <ArrivalClock events={events} />
 
       {/* SIDEBAR */}
       <aside className="dashboard-sidebar">
 
         <div className="dashboard-logo">
-          <span className="logo-icon">N</span>
+          <span className="logo-icon" aria-hidden="true" />
           <span>Northstar CRM</span>
         </div>
 
@@ -451,23 +453,26 @@ function App() {
                 <>
                   <div className="workspace-hero">
                     <div className="hero-copy">
-                      <h1>Здравствуйте,<br />{user.username}</h1>
+                      <div className="hero-date">{new Date().toLocaleDateString("ru-RU", {weekday:"long", day:"numeric", month:"long"})}</div>
+                      <h1>Здравствуйте,<br /><span>{user.username}</span></h1>
                       <div className="hero-actions">
                         <button type="button" onClick={() => setIsOpen(true)}><DashboardIcon name="plus" />Добавить клиента</button>
                         <button type="button" onClick={() => setCurrentPage("activity")}><DashboardIcon name="activity" />История действий</button>
                       </div>
                     </div>
-                    <NorthstarScene route />
+                    <div className="hero-orbit"><BlackHole /></div>
                   </div>
                   <div className="workspace-metrics">
                     {metrics.map(({ page, label, value, detail }) => (
                       <button className="workspace-metric" key={page} onClick={() => setCurrentPage(page)}>
                         <span className="metric-name"><DashboardIcon name={page} />{label}</span>
+                        <DashboardIcon name="arrow" />
                         <strong>{metricStates[page] === "ready" ? value : "—"}</strong>
                         <small>{metricStates[page] === "ready" ? detail : metricStates[page] === "error" ? "Не удалось загрузить" : "Загрузка…"}</small>
                       </button>
                     ))}
                   </div>
+                  <OrbitStats events={events} />
                   <div className="workspace-shortcuts">
                     <button onClick={() => setCurrentPage("settings")}><DashboardIcon name="settings" />Настройки<DashboardIcon name="arrow" /></button>
                     <button onClick={() => setCurrentPage("finance")}><DashboardIcon name="finance" />Финансы<DashboardIcon name="arrow" /></button>
