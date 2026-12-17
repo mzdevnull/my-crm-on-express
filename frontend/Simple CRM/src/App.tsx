@@ -83,7 +83,9 @@ function App() {
   const [editingClientId, setEditingClientId] = useState<number | null>(null);
   const [isEditOpen, setIsEditOpen] = useState(false);
 
-  const clientSocket = useRef<WebSocket | null>(null);
+  const sendEvent = useRef<((payload: string) => void) | null>(null);
+  const [projectRevision, setProjectRevision] = useState(0);
+  const [taskRevision, setTaskRevision] = useState(0);
   const [notice, setNotice] = useState<{ content: string } | null>(null);
 
   useEffect(() => {
@@ -152,30 +154,55 @@ function App() {
 
     void getActivity();
 
-    const socket = new WebSocket(
-      'ws://localhost:3000?token=' + encodeURIComponent(token)
-    );
+    const url = new URL(API_URL + "/", window.location.origin);
+    url.protocol = url.protocol === "https:" ? "wss:" : "ws:";
+    url.searchParams.set("token", token);
 
-    clientSocket.current = socket;
-    socket.onmessage = (event) => {
-      const message = JSON.parse(event.data);
+    let socket: WebSocket;
+    let retry: number | undefined;
+    let delay = 1000;
+    const pending: string[] = [];
 
-      const action = getAction(message.type);
-      if (action) {
-        setEvents(current => [{ username: message.username, action }, ...current]);
-      }
+    function connect() {
+      socket = new WebSocket(url);
+      socket.onopen = () => {
+        delay = 1000;
+        for (const payload of pending) socket.send(payload);
+        pending.length = 0;
+      };
+      socket.onmessage = (event) => {
+        const { type, username } = JSON.parse(event.data);
+        const action = getAction(type);
+        if (!action) return;
 
-      if (message.type === "AddedClient") {
-        setNotice(message);
-        loadClients();
-      }
+        setEvents(current => [{ username, action }, ...current]);
+        setNotice({ content: action + (username ? ". Автор — " + username : "") });
+
+        if (type === "AddedClient") loadClients();
+        else if (type.startsWith("taskNotification")) setTaskRevision(n => n + 1);
+        else setProjectRevision(n => n + 1);
+      };
+      socket.onclose = (event) => {
+        if (!active || event.code === 1008) return;
+        retry = window.setTimeout(connect, delay);
+        delay = Math.min(delay * 2, 15000);
+      };
+    }
+
+    connect();
+    sendEvent.current = (payload) => {
+      if (socket.readyState === WebSocket.OPEN) socket.send(payload);
+      else pending.push(payload);
     };
 
     return () => {
       active = false;
+      window.clearTimeout(retry);
+      sendEvent.current = null;
+      socket.onopen = null;
       socket.onmessage = null;
-      clientSocket.current = null;
       socket.close();
+      setNotice(null);
     };
   }, [isLoggedIn]);
 
@@ -222,8 +249,8 @@ function App() {
 
   const { username } = user;
 
-  function sendClientNotification(type: "AddedClient") {
-    clientSocket.current?.send(JSON.stringify({ type, username }));
+  function sendNotification(type: string) {
+    sendEvent.current?.(JSON.stringify({ type, username }));
   }
 
   async function addClient(e: React.FormEvent) {
@@ -264,7 +291,7 @@ function App() {
       setCompany("");
       setEmail("");
       setIsOpen(false);
-      sendClientNotification("AddedClient");
+      sendNotification("AddedClient");
     } catch (error) {
       console.error("[FETCH ERROR]", error);
     }
@@ -439,9 +466,9 @@ function App() {
           {currentPage === "activity" ? (
             <Activity events={events} status={activityStatus} />
           ) : currentPage === "projects" ? (
-            <Projects username={user.username} />
+            <Projects revision={projectRevision} sendProjectNotification={sendNotification} />
           ) : currentPage === "tasks" ? (
-            <Tasks username={user.username} />
+            <Tasks revision={taskRevision} sendTaskNotification={sendNotification} />
           ) : currentPage === "finance" ? (
             <Finance />
           ) : currentPage === "settings" ? (

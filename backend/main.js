@@ -115,7 +115,7 @@ async function bootstrap() {
             }
             if (message?.type === 'AddedClient') {
                 await activityRepository.save({ username: user.username });
-                broadcast({ type: 'AddedClient', content: 'Client added!' });
+                broadcast({ type: 'AddedClient', content: 'Client added!',username: user.username });
                 return;
             }
             if (message?.type === 'updateClients') {

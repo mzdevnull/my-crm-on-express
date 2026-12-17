@@ -347,7 +347,6 @@ html[data-theme] :is(.client-modal,.tasks-modal,.member-dialog) { box-shadow: in
   html[data-theme] .member-results .member-add { margin: 0; min-height: 38px; }
   html[data-theme] .member-panel .member-row { min-width: 0; flex-wrap: wrap; }
   html[data-theme] .member-panel .member-row > span:not(.member-avatar) { min-width: 0; overflow-wrap: anywhere; }
-  html[data-theme] .project-toast { left: 12px; right: 12px; bottom: max(12px,env(safe-area-inset-bottom)); max-width: none; }
 }
 @media (max-width: 380px) {
   html[data-theme] .dashboard .header-user { display: none; }

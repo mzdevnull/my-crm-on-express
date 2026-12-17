@@ -1,7 +1,10 @@
 .project-toast {
   position: fixed;
-  right: 16px;
-  bottom: 20px;
+  top: max(16px, env(safe-area-inset-top));
+  inset-inline: 0;
+  width: fit-content;
+  margin-inline: auto;
+  pointer-events: none;
   z-index: 1100;
   display: flex;
   align-items: center;

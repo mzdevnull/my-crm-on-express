@@ -181,7 +181,7 @@ html[data-theme] #root .workspace-shortcuts button+button {border-top:1px solid 
 .orbit-chart p {font-size:13px;margin:6px 0 16px}
 .orbit-chart svg {width:100%;height:88px;overflow:visible}
 .orbit-chart .trail {stroke-width:1.5;stroke:var(--cg-text)}
-.trail,.finance-trend polyline {stroke-dasharray:1;animation:draw 1.1s ease-out}
+.trail {stroke-dasharray:1;animation:draw 1.1s ease-out}
 @keyframes draw {from{stroke-dashoffset:1}}
 /* Workspace pages */
 html[data-theme] #root :is(.projects-welcome,.dashboard .list-heading,.finance-heading,.settings-heading,.activity-page>h1){margin:0 0 32px;align-items:center;gap:16px;flex-wrap:wrap}
@@ -203,13 +203,12 @@ html[data-theme] #root :is(.clients-table,.tasks-table,.finance-table) th {paddi
 html[data-theme] #root :is(.clients-table,.tasks-table,.finance-table) td {padding-block:18px;font-size:13px;transition:background .18s}
 html[data-theme] #root tbody tr:hover td {background:#8881}
 html[data-theme] #root .finance-table-card{padding:0;overflow:hidden}
-.finance-trend {position:absolute;inset:auto 0 22px;width:100%;height:155px;pointer-events:none;z-index:2;overflow:visible}
-.finance-trend polyline{fill:none;stroke-width:1.3;stroke-linejoin:round;stroke:var(--cg-text)}
-.finance-trend .revenue{translate:-9.5px 0}
-.finance-trend .expenses{translate:9.5px 0;stroke:#888}
-html[data-theme] #root :is(.expenses-bar,.legend-expenses){background:#636363}
-html[data-theme] #root :is(.revenue-bar,.legend-revenue){background:var(--cg-text)}
-.chart-bars{opacity:.45}
+.finance-chart-card :is(.expenses-bar,.expenses,.legend-expenses) {color:var(--cg-muted)}
+.finance-chart-card :is(.revenue-bar,.revenue,.legend-revenue) {color:var(--cg-text)}
+.finance-chart-card .chart-legend i {background:currentColor;border-radius:50%}
+.finance-chart-card .chart-bars span {
+  background:linear-gradient(to bottom,color-mix(in srgb,currentColor 34%,transparent),color-mix(in srgb,currentColor 6%,transparent));
+}
 /* Fields and controls */
 html[data-theme] #root :where(.dashboard,.auth-page) :where(button){box-shadow:none}
 html[data-theme] #root :is(.theme-toggle,.notification-button,.logout-button,.projects-filter,.tasks-filter-button,.details-secondary-button,.tasks-cancel-button,.settings-secondary-button,.finance-delete-button,.row-actions button,.close-button,.tasks-modal-close){

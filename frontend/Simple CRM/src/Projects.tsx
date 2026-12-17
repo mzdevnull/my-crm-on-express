@@ -1,5 +1,5 @@
 import { API_URL } from './api';
-import { useEffect, useState, useRef } from "react";
+import { useEffect, useState } from "react";
 import "./Projects.css";
 
 const labels: Record<string, string> = {
@@ -28,7 +28,12 @@ interface Client {
   id: string | number;
   name: string;
 }
-function Projects({ username }: { username: string }) {
+interface ProjectsProps {
+  revision: number;
+  sendProjectNotification: (type: "notification" | "notificationToDelete" | "notificationToPatch") => void;
+}
+
+function Projects({ revision, sendProjectNotification }: ProjectsProps) {
   const [isAddOpen, setIsAddOpen] = useState(false);
   const [isEditOpen, setIsEditOpen] = useState(false);
   const [editingProjectId, setEditingProjectId] = useState<number | null>(null);
@@ -46,61 +51,6 @@ function Projects({ username }: { username: string }) {
   const [statusFilter, setStatusFilter] = useState("All statuses");
   const [clientsList, setClientsList] = useState<Client[]>([]);
   const [selectedClientId, setSelectedClientId] = useState<string>('');
-  const [notice, setNotice] = useState<{ content: string } | null>(null);
-  const socketRef = useRef<WebSocket | null>(null);
-  useEffect(() => {
-    const token = localStorage.getItem('token');
-    if (!token) return;
-
-    const socket = new WebSocket('ws://localhost:3000?token=' + encodeURIComponent(token));
-    socketRef.current = socket;
-
-    socket.onmessage = (event) => {
-      const message = JSON.parse(event.data);
-      if (message.type === "notification" || message.type === "notificationToDelete"|| message.type === 'notificationToPatch') {
-        const action = message.type === "notificationToPatch" ? "изменён"
-          : message.type === "notificationToDelete" ? "удалён" : "создан";
-        setNotice({ content: `Проект ${action}.${message.username ? ` Автор — ${message.username}` : ""}` });
-        getProjects()
-      }
-    };
-
-    return () => socket.close();
-  }, []);
-  function sendProjectNotification(type: 'notification' | 'notificationToDelete' |'notificationToPatch', username: string) {
-    socketRef.current?.send(JSON.stringify({ type, username }))
-  }
-  async function getProjects() {
-    const token = localStorage.getItem('token');
-    if (!token) return;
-
-    try {
-      const response = await fetch(`${API_URL}/projects`, {
-        headers: {
-          Authorization: `Bearer ${token}`,
-        },
-      });
-
-      const data = await response.json();
-
-      if (!response.ok) {
-        throw new Error(data.error || "Не удалось загрузить проекты");
-      }
-
-      setProjects(data);
-      setLoadState("ready");
-    } catch (error) {
-      setLoadState("error");
-      console.error("Ошибка загрузки проектов:", error);
-    }
-  }
-
-
-  useEffect(() => {
-    if (!notice) return;
-    const timer = window.setTimeout(() => setNotice(null), 5000);
-    return () => window.clearTimeout(timer);
-  }, [notice]);
 
   useEffect(() => {
     const token = localStorage.getItem('token');
@@ -130,7 +80,7 @@ function Projects({ username }: { username: string }) {
         console.error("Ошибка загрузки проектов:", error);
       });
     return () => { active = false; };
-  }, [loadAttempt]);
+  }, [loadAttempt, revision]);
 
   function reloadProjects() {
     if (!localStorage.getItem("token")) return;
@@ -178,7 +128,7 @@ function Projects({ username }: { username: string }) {
       setProgress(0);
       setIsAddOpen(false);
       if (loadState === "error") reloadProjects();
-      sendProjectNotification('notification', username);
+      sendProjectNotification('notification');
     } catch (error) {
       console.error("Ошибка запроса:", error);
     }
@@ -200,7 +150,7 @@ function Projects({ username }: { username: string }) {
         currentProjects.filter((project) => project.id !== projectId),
       );
       if (selectedProject?.id === projectId) setSelectedProject(null);
-      sendProjectNotification('notificationToDelete', username);
+      sendProjectNotification('notificationToDelete');
     } catch (error) {
       console.error("Ошибка запроса при удалении проекта:", error);
     }
@@ -280,6 +230,7 @@ function Projects({ username }: { username: string }) {
       );
       setIsEditOpen(false);
       setEditingProjectId(null);
+      sendProjectNotification("notificationToPatch");
     } catch (error) {
       console.error("Ошибка запроса при обновлении проекта:", error);
     }
@@ -295,9 +246,6 @@ function Projects({ username }: { username: string }) {
 
   return (
     <section className="projects-page">
-      <div role="status">
-        {notice && <div className="project-toast"><span aria-hidden="true">✓</span>{notice.content}</div>}
-      </div>
       <div className="projects-welcome">
         <div>
           <h1>Проекты</h1>
