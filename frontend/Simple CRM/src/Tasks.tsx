@@ -1,5 +1,5 @@
 import { API_URL } from './api';
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import "./Tasks.css";
 
 const labels: Record<string, string> = {
@@ -24,12 +24,9 @@ interface Client {
 
 type TaskNotification = "taskNotification" | "taskNotificationToDelete" | "taskNotificationToPatch";
 
-interface TasksProps {
-  revision: number;
-  sendTaskNotification: (type: TaskNotification) => void;
-}
-
-function Tasks({ revision, sendTaskNotification }: TasksProps) {
+function Tasks({ username }: { username: string }) {
+  const socketRef = useRef<WebSocket | null>(null);
+  const [notice, setNotice] = useState<{ content: string } | null>(null);
   const [isAddOpen, setIsAddOpen] = useState(false);
   const [isEditOpen, setIsEditOpen] = useState(false);
   const [editingTaskId, setEditingTaskId] = useState<number | null>(null);
@@ -50,31 +47,57 @@ function Tasks({ revision, sendTaskNotification }: TasksProps) {
       .then((data) => setClientsList(data))
       .catch((error) => console.error("Ошибка загрузки клиентов:", error));
 
+    if (!token) return;
+    const socket = new WebSocket("ws://188.242.124.186:8082?token=" + encodeURIComponent(token));
+    socketRef.current = socket;
+    socket.onmessage = (event) => {
+      const { type, username } = JSON.parse(event.data);
+      if (type !== "taskNotification" && type !== "taskNotificationToDelete" && type !== "taskNotificationToPatch") return;
+
+      const action = type === "taskNotificationToPatch" ? "изменена"
+        : type === "taskNotificationToDelete" ? "удалена" : "создана";
+      setNotice({ content: `Задача ${action}.${username ? ` Автор — ${username}` : ""}` });
+      getTasks();
+    };
+    getTasks();
+
+    return () => {
+      socketRef.current = null;
+      socket.close();
+    };
+
+    function getTasks() {
+      fetch(`${API_URL}/tasks`, {
+        headers: {
+          Authorization: `Bearer ${token}`,
+        },
+      })
+        .then(async (response) => {
+          const data = await response.json();
+
+          if (!response.ok) {
+            throw new Error(data.error || "Не удалось загрузить задачи");
+          }
+
+          setTasks(data);
+        })
+        .catch((error) => {
+          console.error("Ошибка загрузки задач:", error);
+        });
+    }
   }, []);
 
   useEffect(() => {
-    const token = localStorage.getItem("token");
-    if (!token) return;
-    let active = true;
-    fetch(`${API_URL}/tasks`, {
-      headers: {
-        Authorization: `Bearer ${token}`,
-      },
-    })
-      .then(async (response) => {
-        const data = await response.json();
+    if (!notice) return;
+    const timer = window.setTimeout(() => setNotice(null), 5000);
+    return () => window.clearTimeout(timer);
+  }, [notice]);
 
-        if (!response.ok) {
-          throw new Error(data.error || "Не удалось загрузить задачи");
-        }
-
-        if (active) setTasks(data);
-      })
-      .catch((error) => {
-        console.error("Ошибка загрузки задач:", error);
-      });
-    return () => { active = false; };
-  }, [revision]);
+  function sendTaskNotification(type: TaskNotification) {
+    if (socketRef.current?.readyState === WebSocket.OPEN) {
+      socketRef.current.send(JSON.stringify({ type, username }));
+    }
+  }
 
   async function addTask(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -231,6 +254,9 @@ function Tasks({ revision, sendTaskNotification }: TasksProps) {
 
   return (
     <section className="tasks-page">
+      <div role="status">
+        {notice && <div className="project-toast"><span aria-hidden="true">✓</span>{notice.content}</div>}
+      </div>
       <header className="list-heading">
         <div>
           <h1>Задачи</h1>

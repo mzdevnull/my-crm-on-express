@@ -40,7 +40,7 @@ useEffect(() => {
     if (!token) return;
 
     socket.current = new WebSocket(
-        'ws://localhost:3000?token=' + encodeURIComponent(token)
+        'ws://188.242.124.186:8082?token=' + encodeURIComponent(token)
     );
 
     socket.current.onmessage = function (event) {
